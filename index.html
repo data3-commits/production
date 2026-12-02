@@ -227,10 +227,18 @@ textarea.field{min-height:96px;resize:vertical}
 .dsel-foot button.on{color:#fff !important}
 
 /* ---------- Darshan tabs ---------- */
-.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
-.tab{flex:none;height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#fff;
-  font-weight:700;font-size:14px;color:var(--navy)}
-.tab.on{background:var(--gold);border-color:var(--gold)}
+.dtab{height:40px;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:0 12px;background:rgba(255,255,255,.10);
+  color:#fff !important;font-weight:600;font-size:13px;white-space:nowrap;flex:none}
+.dtab.on{background:rgba(255,255,255,.22);border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
+.dates{flex-wrap:wrap}
+.dsel{flex:none}.dsel-btn{white-space:nowrap}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.nm{border-radius:8px;padding:6px 8px;font-size:12px;font-weight:700}
+.nm b{display:block;font-size:17px;font-weight:800}
+.n-given{background:#e4eefb;color:#123e7a}.n-ready{background:#fff0c2;color:#6b4e00}
+.n-recv{background:#d4edbc;color:#1e5a12}.n-bal{background:#fde6e4;color:#8a1c12}
+.n-rac{background:#ede3ff;color:#4b2366}.n-wip{background:#d8f1ee;color:#0d5249}
+.n-alloc{background:#d4edbc;color:#1e5a12}.n-unalloc{background:#fde6e4;color:#8a1c12}.n-qty{background:#eef0f4;color:#3b4560}
 .slots{background:rgba(255,255,255,.75);border:1px dashed #b8c1d4;border-radius:10px;padding:10px 12px;font-size:14px}
 .slot-line{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dotted #d6dbe6}
 .slot-line:last-child{border-bottom:0}
@@ -239,21 +247,48 @@ textarea.field{min-height:96px;resize:vertical}
 .alloc-row .n{font-weight:800;color:var(--muted);text-align:center}
 .alloc-row select,.alloc-row input{height:46px}
 .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0 14px}
-@media(min-width:700px){.kpis{grid-template-columns:repeat(6,1fr)}}
-.kpi{background:#fff;border:1px solid var(--line);border-top:5px solid var(--navy);border-radius:12px;padding:12px 14px}
-.kpi small{display:block;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.4px}
-.kpi b{font-size:24px;color:var(--navy)}
-.kpi.k2{border-top-color:var(--blue)} .kpi.k3{border-top-color:var(--green)}
-.kpi.k4{border-top-color:var(--red)} .kpi.k5{border-top-color:#c58a00} .kpi.k6{border-top-color:#5b3a99}
-.tblw{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}
+.kpi{border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:#fff}
+.kpi small{display:block;font-size:12px;font-weight:700;letter-spacing:.4px;opacity:.85}
+.kpi b{font-size:24px}
+.stt{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.stt.ok{background:#d4edbc;color:#1e5a12}.stt.warn{background:#fde6e4;color:#8a1c12}
+.stt.wait{background:#eef0f4;color:#3b4560}.stt.prog{background:#e4eefb;color:#123e7a}
+.card.s-warn{background:var(--red-bg);border-left-color:var(--red)}
+.tblw{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto;margin-bottom:14px}
 .tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
 .tbl th{background:var(--navy);color:#fff;text-align:left;padding:10px;position:sticky;top:0;white-space:nowrap}
-.tbl td{padding:9px 10px;border-bottom:1px solid var(--line)}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 .tbl td.r,.tbl th.r{text-align:right}
 .tbl tr.tot td{font-weight:800;background:#fff2cc}
 .tbl tr.click{cursor:pointer} .tbl tr.click:hover td{background:#f2f6ff}
+.tbl td.c-given{background:#f0f6fe;color:#123e7a}.tbl td.c-ready{background:#fff8e1;color:#6b4e00}
+.tbl td.c-recv{background:#eef8e6;color:#1e5a12}.tbl td.c-bal{background:#fdf0ef;color:#8a1c12}
+.tbl td.c-rac{background:#f5f0ff;color:#4b2366}.tbl td.c-wip{background:#eaf7f5;color:#0d5249}
 .cv-pick{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .cv-pick select{height:46px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px;min-width:220px;font-weight:700}
+.h3{font-size:14px;font-weight:800;color:var(--navy);margin:16px 0 8px;letter-spacing:.4px}
+.barl{display:grid;grid-template-columns:130px 1fr 70px;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.barl i{display:block;height:12px;border-radius:4px;background:#b3261e}
+.fr{background:#fff;border:2px solid #2c5282;border-radius:4px;margin-bottom:18px;overflow:auto;scroll-margin-top:200px}
+.fr table{width:100%;border-collapse:collapse;min-width:720px;font-size:14px}
+.fr th{background:#2c5f8d;color:#fff;font-weight:700;padding:8px 10px;border-left:1px solid #fff;text-align:center}
+.fr th:first-child{text-align:left;font-size:17px;border-left:0}
+.fr td{border:1px solid #c9d3e3;padding:0;height:36px}
+.fr td input{width:100%;height:36px;border:0;background:transparent;padding:0 8px;font-size:14px;text-align:right}
+.fr td input.lbl{text-align:left}
+.fr td.g{background:#f0f0f0;text-align:right;padding:0 8px}
+.fr td.ro{padding:0 8px;text-align:right}
+.fr tr.open td{background:#e8f5ee;font-style:italic;font-weight:700}
+.fr tr.tot td,.fr tr.ord td,.fr tr.sell td{font-weight:800;padding:0 8px;text-align:right}
+.fr tr.tot td{background:#fff2cc;border-top:2px solid #2c5282}
+.fr tr.ord td,.fr tr.sell td{background:#fcefe8}
+.fr tr.tot td:first-child,.fr tr.ord td:first-child,.fr tr.sell td:first-child{text-align:center}
+.fr tr.oo td{background:#d0ece7;color:#0f6b5a;font-weight:800;padding:6px 8px;text-align:left;border-top:2px solid #2c5282}
+.fr .neg{color:#c0392b}
+.fr-foot{display:flex;gap:8px;padding:8px;background:#f7f9fc;border-top:1px solid #c9d3e3}
+.fr-foot button{height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:700;color:var(--navy)}
+.fr-foot button.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
 </style>
 </head>
 <body>
@@ -302,12 +337,12 @@ textarea.field{min-height:96px;resize:vertical}
       </div>
     </div>
   </div>
+  <span id="tabs" style="display:contents"></span>
 </div>
     </div>
   </header>
 
   <main class="wrap">
-    <div class="tabs hidden" id="tabs"></div>
     <div id="prView">
       <div class="chips" id="chips"></div>
       <div class="meta" id="meta"></div>
@@ -548,7 +583,7 @@ function checkNewPrs(){
 }
 // check for new PRs every 5 minutes while the page is open
 setInterval(() => {
-  if (session && document.visibilityState === 'visible' &&
+  if (session && dTab === 'PRS' && document.visibilityState === 'visible' &&
       $('dtModal').classList.contains('hidden') && $('wfModal').classList.contains('hidden')) loadList();
 }, 5 * 60 * 1000);
 
@@ -961,17 +996,19 @@ document.addEventListener('keydown', e => {
 
 /* ====================== DARSHAN TABS ====================== */
 let dTab = 'PRS', darshan = null, darshanLoading = false, cvName = '';
-const D_TABS = [['PRS','PR Details'],['ALLOC','PR Allocation'],['WORK','Contractor Work'],
-                ['CVIEW','Contractor View'],['SUM','Contractor Summary']];
-const hasDarshan = () => session && (session.persons || []).indexOf('Darshan') > -1;
-const n0 = v => Number(v) || 0;
-const fmtN = v => n0(v).toLocaleString('en-IN');
+const D_TABS = [['DS','Darshan Summary'],['PRS','PR Details'],['ALLOC','PR Allocation'],['WORK','Contractor Work'],
+                ['CVIEW','Contractor View'],['SUM','Contractor Summary'],['FRAME','Frame Contractor']];
+const hasDarshan = () => !!(session && session.darshanTabs);
+const n0 = v => Number(String(v == null ? '' : v).replace(/[^0-9.\-]/g, '')) || 0;
+const fmtN = v => (Math.round(n0(v) * 100) / 100).toLocaleString('en-IN');
+const fmtD = v => n0(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const rupee = v => '₹' + Math.round(n0(v)).toLocaleString('en-IN');
+const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 + '%' : '—';
 
 function renderTabs(){
   const t = $('tabs');
-  if (!hasDarshan()) { t.classList.add('hidden'); return; }
-  t.classList.remove('hidden');
-  t.innerHTML = D_TABS.map(([k, l]) => '<button class="tab' + (dTab === k ? ' on' : '') +
+  if (!hasDarshan()) { t.innerHTML = ''; return; }
+  t.innerHTML = D_TABS.map(([k, l]) => '<button class="dtab' + (dTab === k ? ' on' : '') +
     '" onclick="setTab(\'' + k + '\')">' + l + '</button>').join('');
 }
 function setTab(k){
@@ -979,6 +1016,7 @@ function setTab(k){
   $('prView').classList.toggle('hidden', k !== 'PRS');
   $('dView').classList.toggle('hidden', k === 'PRS');
   $('person').disabled = k !== 'PRS';
+  $('dBtn').disabled = k !== 'PRS'; $('dBtn').style.opacity = k === 'PRS' ? '' : '.5';
   if (k !== 'PRS' && !darshan) loadDarshan(); else render();
 }
 function refreshAll(){ if (dTab === 'PRS') loadList(true); else loadDarshan(); }
@@ -997,197 +1035,311 @@ async function loadDarshan(){
   darshanLoading = false;
   if (darshan) render();
 }
-
 function qMatch(parts){
   const q = $('search').value.trim().toLowerCase();
   return !q || parts.join(' ').toLowerCase().includes(q);
 }
-
 function renderDarshan(){
   if (!darshan) return;
-  const v = $('dView');
-  if (dTab === 'ALLOC') v.innerHTML = renderAlloc();
-  else if (dTab === 'WORK') v.innerHTML = renderWork();
-  else if (dTab === 'CVIEW') v.innerHTML = renderCView();
-  else if (dTab === 'SUM') v.innerHTML = renderSummary();
+  const f = { DS: renderDS, ALLOC: renderAlloc, WORK: renderWork, CVIEW: renderCView, SUM: renderSummary, FRAME: renderFrames }[dTab];
+  if (f) $('dView').innerHTML = f();
 }
 
-/* ---------- PR Allocation (same PR card look) ---------- */
-function renderAlloc(){
-  const A = darshan.alloc;
-  if (!A) return '<div class="empty">PR Allocation tab could not be read.</div>';
-  const list = A.rows.filter(r => qMatch([r.pr, r.item, r.sku, r.brand, r.company].concat(r.slots.map(s => s.name))));
-  if (!list.length) return '<div class="meta">0 PRs</div><div class="empty">No PRs here.</div>';
-  return '<div class="meta">' + list.length + ' PR item' + (list.length === 1 ? '' : 's') + ' · PR Allocation</div><div class="grid">' +
-    list.map(r => {
-      const i = A.rows.indexOf(r);
-      const used = r.slots.map((s, k) => [k + 1, s]).filter(([, s]) => s.name || s.qty);
-      const tot = used.reduce((a, [, s]) => a + n0(s.qty), 0);
-      const n = daysNum(r.days);
-      const cls = String(r.days).toLowerCase() === 'complete' ? 's-complete' : (n !== null && n < 0 ? 's-overdue' : (used.length ? 's-progress' : 's-unchecked'));
-      return '<article class="card ' + cls + '">' +
-        '<div class="card-head"><div><div class="pr">' + esc(r.pr) + '</div><div class="item">' + esc(r.item) + '</div></div>' + daysBadge(r.days) + '</div>' +
-        '<div class="facts">' + fact('Category', r.category) + fact('SKU', r.sku) + fact('Qty', r.qty) + fact('Brand', r.brand) +
-          fact('Expected dispatch', r.expected) + fact('Revised dispatch', r.revised) + '</div>' +
-        '<div class="slots"><div class="wf-title">CONTRACTORS · allocated ' + fmtN(tot) + (r.qty ? ' / ' + esc(r.qty) : '') + '</div>' +
-          (used.length ? used.map(([k, s]) => '<div class="slot-line"><span>' + k + '. <b>' + esc(s.name || '—') + '</b></span><span>' + esc(s.qty || '—') + '</span></div>').join('')
-                       : '<div class="hint">Not allocated yet</div>') + '</div>' +
-        '<div class="actions">' +
-          '<button class="btn" onclick="infoAlloc(' + i + ')">Details</button>' +
-          (darshan.canEdit ? '<button class="btn gold" onclick="editAlloc(' + i + ')">Allocate</button>'
-                           : '<button class="btn" disabled style="opacity:.5">View only</button>') +
-        '</div></article>';
-    }).join('') + '</div>';
+/* ---------- shared bits ---------- */
+const NUM_KEYS = [['given','Given','n-given','c-given'],['ready','Ready','n-ready','c-ready'],['received','Received','n-recv','c-recv'],
+  ['balance','Balance','n-bal','c-bal'],['readyAt','Ready at Contr.','n-rac','c-rac'],['wip','WIP','n-wip','c-wip']];
+const nm = (label, v, cls) => '<div class="nm ' + cls + '">' + label + '<b>' + fmtN(v) + '</b></div>';
+const kpi = (label, v, cls) => '<div class="kpi ' + (cls || '') + '"><small>' + label + '</small><b>' + v + '</b></div>';
+function sumRows(rows){
+  const t = { prs: rows.length, given: 0, ready: 0, received: 0, balance: 0, readyAt: 0, wip: 0 };
+  rows.forEach(r => NUM_KEYS.forEach(([k]) => t[k] += n0(r[k])));
+  return t;
 }
-
+const workKpis = t => '<div class="kpis">' + NUM_KEYS.map(([k, l, c]) => kpi(l, fmtN(t[k]), c)).join('') + '</div>';
+const numTds = t => NUM_KEYS.map(([k,,, c]) => '<td class="r ' + c + '">' + fmtN(t[k]) + '</td>').join('');
+const numThs = NUM_KEYS.map(([, l]) => '<th class="r">' + l + '</th>').join('');
+function sttClass(s){ s = String(s); return s.indexOf('⚠') > -1 ? 'warn' : s.indexOf('✅') > -1 ? 'ok' : s.indexOf('⏳') > -1 ? 'wait' : 'prog'; }
+const stt = s => s ? '<span class="stt ' + sttClass(s) + '">' + esc(s) + '</span>' : '';
+function allocOf(r){ const a = r.slots.reduce((x, s) => x + n0(s.qty), 0); return { a: a, u: Math.max(n0(r.qty) - a, 0) }; }
+function contractorNames(){
+  const s = [];
+  (darshan.work ? darshan.work.rows : []).forEach(r => { if (r.contractor && s.indexOf(r.contractor) === -1) s.push(r.contractor); });
+  return s.sort((a, b) => a.localeCompare(b));
+}
 function showInfo(title, sub, pairs){
   $('edTitle').textContent = title; $('edSub').textContent = sub;
   $('edBody').innerHTML = '<div class="sec"><div class="qa">' + pairs.map(p => qa(p[0], p[1])).join('') + '</div></div>';
   $('edSave').classList.add('hidden');
   openModal('edModal');
 }
-function infoAlloc(i){ const r = darshan.alloc.rows[i]; showInfo('PR Allocation', r.pr + ' · ' + r.item, r.extra); }
-
-function editAlloc(i){
-  const A = darshan.alloc, r = A.rows[i];
-  $('edTitle').textContent = 'PR Allocation';
-  $('edSub').textContent = r.pr + ' · ' + r.item + (r.qty ? ' · Qty ' + r.qty : '');
-  const opts = cur => '<option value="">— none —</option>' +
-    A.contractors.map(c => '<option' + (c === cur ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
-  let h = '<div class="hint">Pick a contractor and qty in any slot. Each slot is saved to the same Contractor column in the sheet.</div>';
-  for (let k = 0; k < A.slotCount; k++) {
-    const s = r.slots[k] || { name: '', qty: '' };
-    h += '<div class="alloc-row"><div class="n">' + (k + 1) + '</div>' +
-      '<select class="field" id="alN' + k + '">' + opts(s.name) + '</select>' +
-      '<input class="field" id="alQ' + k + '" type="number" inputmode="numeric" min="0" step="1" placeholder="Qty" value="' + esc(s.qty) + '" oninput="allocTotal()"></div>';
-  }
-  h += '<div class="info" id="alTot"></div>';
-  $('edBody').innerHTML = h;
-  allocTotal();
-  const b = $('edSave'); b.classList.remove('hidden');
-  b.onclick = () => saveAlloc(i);
-  openModal('edModal');
-}
-function allocTotal(){
-  const A = darshan.alloc; let t = 0;
-  for (let k = 0; k < A.slotCount; k++) t += n0($('alQ' + k).value);
-  $('alTot').textContent = 'Total allocated: ' + fmtN(t);
-}
-async function saveAlloc(i){
-  const A = darshan.alloc, r = A.rows[i], slots = [];
-  for (let k = 0; k < A.slotCount; k++) slots.push({ name: $('alN' + k).value, qty: $('alQ' + k).value });
-  for (let k = 0; k < slots.length; k++)
-    if (!slots[k].name && slots[k].qty !== '') { toast('Slot ' + (k + 1) + ': pick a contractor.', true); return; }
-  await doSave(() => call('apiSaveAlloc', session.token, r.row, r.pr, slots));
-}
-
-async function doSave(fn){
+async function doSave(fn, keepModal){
   const b = $('edSave'); b.disabled = true; b.textContent = 'Saving…';
-  try { darshan = await fn(); closeModal('edModal'); render(); toast('✓ ' + (darshan.message || 'Saved')); }
+  try { darshan = await fn(); if (!keepModal) closeModal('edModal'); render(); toast('✓ ' + (darshan.message || 'Saved')); }
   catch(e) { toast(e.message, true); }
   b.disabled = false; b.textContent = 'Save Update';
 }
 
+/* ---------- Darshan Summary ---------- */
+function renderDS(){
+  let h = '';
+  const A = darshan.alloc;
+  if (A) {
+    let full = 0, part = 0, none = 0, over = 0, qty = 0, al = 0;
+    A.rows.forEach(r => {
+      const x = allocOf(r); qty += n0(r.qty); al += x.a;
+      if (!x.a) none++; else if (n0(r.qty) && x.a < n0(r.qty)) part++; else full++;
+      const d = daysNum(r.days); if (d !== null && d < 0) over++;
+    });
+    h += '<div class="h3">PR ALLOCATION</div><div class="kpis">' +
+      kpi('PRs', A.rows.length) + kpi('Fully allocated', full, 'n-alloc') + kpi('Partly allocated', part, 'n-ready') +
+      kpi('Not allocated', none, 'n-unalloc') + kpi('Overdue', over, 'n-bal') +
+      kpi('Total qty', fmtN(qty), 'n-qty') + kpi('Allocated qty', fmtN(al), 'n-alloc') + kpi('Unallocated qty', fmtN(Math.max(qty - al, 0)), 'n-unalloc') + '</div>';
+  }
+  const W = darshan.work;
+  if (W) {
+    const T = sumRows(W.rows), cnt = { ok: 0, prog: 0, wait: 0, warn: 0 };
+    W.rows.forEach(r => cnt[sttClass(r.status)]++);
+    h += '<div class="h3">CONTRACTOR WORK</div>' + workKpis(T) + '<div class="kpis">' +
+      kpi('✅ Completed', cnt.ok, 'n-recv') + kpi('🔄 In progress', cnt.prog, 'n-given') +
+      kpi('⏳ Not started', cnt.wait, 'n-qty') + kpi('⚠ Needs check', cnt.warn, 'n-bal') + '</div>';
+    const names = contractorNames(), bals = names.map(n => [n, sumRows(W.rows.filter(r => r.contractor === n)).balance]);
+    const max = Math.max(1, ...bals.map(b => b[1]));
+    h += '<div class="h3">BALANCE TO PRODUCE BY CONTRACTOR</div><div class="tblw" style="padding:10px 14px">' +
+      bals.map(([n, b]) => '<div class="barl"><span>' + esc(n) + '</span><i style="width:' + Math.max(2, b / max * 100) + '%"></i><b style="text-align:right">' + fmtN(b) + '</b></div>').join('') + '</div>';
+  }
+  const F = darshan.frames;
+  if (F) { const t = frameTotals(F.blocks);
+    h += '<div class="h3">FRAMES</div><div class="kpis">' + kpi('Frames', F.blocks.length) + kpi('Ordered + opening (doz)', fmtD(t.doz), 'n-given') +
+      kpi('Received (doz)', fmtD(t.rcvd), 'n-recv') + kpi('Balance (doz)', fmtD(t.bal), 'n-bal') + kpi('Received %', pct(t.rcvd, t.doz), 'n-rac') + '</div>'; }
+  const att = [];
+  if (A) A.rows.forEach(r => { const d = daysNum(r.days), x = allocOf(r);
+    if (d !== null && d < 0) att.push([r.pr, r.item, 'Overdue ' + Math.abs(d) + 'd']);
+    if (!x.a) att.push([r.pr, r.item, 'Not allocated']); });
+  if (W) W.rows.forEach(r => { if (sttClass(r.status) === 'warn') att.push([r.pr, r.contractor, r.status]); });
+  h += '<div class="h3">NEEDS ATTENTION (' + att.length + ')</div><div class="tblw"><table class="tbl"><thead><tr><th>PR</th><th>Item / Contractor</th><th>Issue</th></tr></thead><tbody>' +
+    (att.length ? att.map(a => '<tr><td><b>' + esc(a[0]) + '</b></td><td>' + esc(a[1]) + '</td><td><span class="stt warn">' + esc(a[2]) + '</span></td></tr>').join('')
+                : '<tr><td colspan="3" class="hint">Nothing needs attention.</td></tr>') + '</tbody></table></div>';
+  return h;
+}
+
+/* ---------- PR Allocation ---------- */
+function renderAlloc(){
+  const A = darshan.alloc;
+  if (!A) return '<div class="empty">PR Allocation tab could not be read.</div>';
+  const list = A.rows.filter(r => qMatch([r.pr, r.item, r.company, r.brand, r.frame].concat(r.slots.map(s => s.name))));
+  let tq = 0, ta = 0; list.forEach(r => { tq += n0(r.qty); ta += allocOf(r).a; });
+  let h = '<div class="kpis">' + kpi('PRs', list.length) + kpi('Total qty', fmtN(tq), 'n-qty') +
+    kpi('Allocated', fmtN(ta), 'n-alloc') + kpi('Unallocated', fmtN(Math.max(tq - ta, 0)), 'n-unalloc') + '</div>';
+  if (!list.length) return h + '<div class="empty">No PRs here.</div>';
+  return h + '<div class="grid">' + list.map(r => {
+    const i = A.rows.indexOf(r), x = allocOf(r);
+    const used = r.slots.map((s, k) => [k + 1, s]).filter(([, s]) => s.name || s.qty);
+    const n = daysNum(r.days);
+    const cls = String(r.days).toLowerCase() === 'complete' ? 's-complete' : (n !== null && n < 0 ? 's-overdue' : (!x.u && x.a ? 's-complete' : (x.a ? 's-progress' : 's-unchecked')));
+    return '<article class="card ' + cls + '">' +
+      '<div class="card-head"><div><div class="pr">' + esc(r.pr) + '</div><div class="item">' + esc(r.item) + '</div></div>' + daysBadge(r.days) + '</div>' +
+      '<div class="facts">' + fact('Company', r.company) + fact('Brand', r.brand) + fact('Frame', r.frame) + fact('Qty', r.qty) + '</div>' +
+      '<div class="nums">' + nm('Qty', r.qty, 'n-qty') + nm('Allocated', x.a, 'n-alloc') + nm('Unallocated', x.u, 'n-unalloc') + '</div>' +
+      '<div class="slots"><div class="wf-title">CONTRACTORS</div>' +
+        (used.length ? used.map(([k, s]) => '<div class="slot-line"><span>' + k + '. <b>' + esc(s.name || '—') + '</b></span><span>' + esc(s.qty || '—') + '</span></div>').join('')
+                     : '<div class="hint">Not allocated yet</div>') + '</div>' +
+      '<div class="actions"><button class="btn" onclick="infoAlloc(' + i + ')">Details</button>' +
+        (darshan.canEdit ? '<button class="btn gold" onclick="editAlloc(' + i + ')">Allocate</button>' : '<button class="btn" disabled style="opacity:.5">View only</button>') +
+      '</div></article>';
+  }).join('') + '</div>';
+}
+function infoAlloc(i){ const r = darshan.alloc.rows[i]; showInfo('PR Allocation', r.pr + ' · ' + r.item, r.extra); }
+function editAlloc(i){
+  const A = darshan.alloc, r = A.rows[i];
+  $('edTitle').textContent = 'PR Allocation';
+  $('edSub').textContent = r.pr + ' · ' + r.item + (r.qty ? ' · Qty ' + r.qty : '');
+  const opts = cur => '<option value="">— none —</option>' + A.contractors.map(c => '<option' + (c === cur ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+  let h = '<div class="facts">' + fact('Company', r.company) + fact('Brand', r.brand) + fact('Frame', r.frame) + fact('Qty', r.qty) + '</div>';
+  for (let k = 0; k < A.slotCount; k++) {
+    const s = r.slots[k] || { name: '', qty: '' };
+    h += '<div class="alloc-row"><div class="n">' + (k + 1) + '</div><select class="field" id="alN' + k + '">' + opts(s.name) + '</select>' +
+      '<input class="field" id="alQ' + k + '" type="number" inputmode="numeric" min="0" step="1" placeholder="Qty" value="' + esc(s.qty) + '" oninput="allocTotal()"></div>';
+  }
+  h += '<div class="nums" id="alTot"></div>';
+  $('edBody').innerHTML = h; allocTotal();
+  const b = $('edSave'); b.classList.remove('hidden'); b.onclick = () => saveAlloc(i);
+  openModal('edModal');
+}
+function allocTotal(){
+  const A = darshan.alloc, r = A.rows.find(x => $('edSub').textContent.indexOf(x.pr + ' ·') === 0);
+  let t = 0; for (let k = 0; k < A.slotCount; k++) t += n0($('alQ' + k).value);
+  const q = r ? n0(r.qty) : 0;
+  $('alTot').innerHTML = nm('Qty', q, 'n-qty') + nm('Allocated', t, 'n-alloc') + nm('Unallocated', Math.max(q - t, 0), 'n-unalloc');
+}
+async function saveAlloc(i){
+  const A = darshan.alloc, r = A.rows[i], slots = [];
+  for (let k = 0; k < A.slotCount; k++) slots.push({ name: $('alN' + k).value, qty: $('alQ' + k).value });
+  for (let k = 0; k < slots.length; k++) if (!slots[k].name && slots[k].qty !== '') { toast('Slot ' + (k + 1) + ': pick a contractor.', true); return; }
+  const tot = slots.reduce((a, s) => a + n0(s.qty), 0);
+  if (n0(r.qty) && tot > n0(r.qty) && !confirm('Allocated ' + tot + ' is more than PR qty ' + r.qty + '. Save anyway?')) return;
+  await doSave(() => call('apiSaveAlloc', session.token, r.row, r.pr, slots));
+}
+
 /* ---------- Contractor Work ---------- */
-function workCls(r){ return r.given && r.received >= r.given ? 's-complete' : (r.ready > 0 ? 's-progress' : ''); }
 function renderWork(){
   const W = darshan.work;
   if (!W) return '<div class="empty">Contractor Work tab could not be read.</div>';
-  const list = W.rows.filter(r => qMatch([r.pr, r.item, r.contractor].concat(r.extra.map(x => x[1]))));
-  if (!list.length) return '<div class="meta">0 rows</div><div class="empty">No rows here.</div>';
-  return '<div class="meta">' + list.length + ' row' + (list.length === 1 ? '' : 's') + ' · Contractor Work</div><div class="grid">' +
-    list.map(r => {
-      const i = W.rows.indexOf(r);
-      return '<article class="card ' + workCls(r) + '">' +
-        '<div class="card-head"><div><div class="pr">' + esc(r.pr || '—') + '</div><div class="item">' + esc(r.item) + '</div></div>' +
-        '<span class="badge b-blue">' + esc(r.contractor || 'No contractor') + '</span></div>' +
-        '<div class="facts">' + fact('Given', fmtN(r.given)) + fact('Ready', fmtN(r.ready)) + fact('Received', fmtN(r.received)) +
-          fact('Balance', fmtN(r.balance)) + fact('Ready at Contr.', fmtN(r.readyAt)) + fact('WIP', fmtN(r.wip)) + '</div>' +
-        '<div class="actions">' +
-          '<button class="btn" onclick="infoWork(' + i + ')">Details</button>' +
-          (darshan.canEdit ? '<button class="btn gold" onclick="editWork(' + i + ')">Ready / Received</button>'
-                           : '<button class="btn" disabled style="opacity:.5">View only</button>') +
-        '</div></article>';
-    }).join('') + '</div>';
+  const list = W.rows.filter(r => qMatch([r.pr, r.contractor, r.company, r.brand, r.frame, r.status]));
+  let h = workKpis(sumRows(list));
+  if (!list.length) return h + '<div class="empty">No rows here.</div>';
+  return h + '<div class="grid">' + list.map(r => {
+    const i = W.rows.indexOf(r), sc = sttClass(r.status);
+    return '<article class="card ' + (sc === 'ok' ? 's-complete' : sc === 'warn' ? 's-warn' : sc === 'prog' ? 's-progress' : '') + '">' +
+      '<div class="card-head"><div><div class="pr">' + esc(r.pr || '—') + '</div><div class="item">' + esc(r.contractor) + '</div></div>' + stt(r.status) + '</div>' +
+      '<div class="facts">' + fact('Company', r.company) + fact('Brand', r.brand) + fact('Frame', r.frame) + fact('Qty given', fmtN(r.given)) + '</div>' +
+      '<div class="nums">' + NUM_KEYS.map(([k, l, c]) => nm(l, r[k], c)).join('') + '</div>' +
+      (r.remark ? '<div class="wf-remark">' + esc(r.remark) + '</div>' : '') +
+      (r.updated ? '<div class="hint">Last updated ' + esc(r.updated) + '</div>' : '') +
+      '<div class="actions"><button class="btn" onclick="infoWork(' + i + ')">Details</button>' +
+        (darshan.canEdit ? '<button class="btn gold" onclick="editWork(' + i + ')">Ready / Received</button>' : '<button class="btn" disabled style="opacity:.5">View only</button>') +
+      '</div></article>';
+  }).join('') + '</div>';
 }
-function infoWork(i){
-  const r = darshan.work.rows[i];
-  showInfo('Contractor Work', r.pr + ' · ' + r.contractor,
-    [['Contractor', r.contractor], ['PR Number', r.pr], ['Given', r.given], ['Ready', r.ready], ['Received', r.received],
-     ['Balance', r.balance], ['Ready at Contr.', r.readyAt], ['WIP', r.wip]].concat(r.extra));
-}
+const WORK_INFO = [['Contractor','contractor'],['PR No.','pr'],['Name of Company','company'],['Brand/Logo Name','brand'],['Frame','frame'],
+  ['Fabric Quality','fabricQ'],['Fabric Colour','fabricC'],['Handle Type','handleT'],['Handle Colour','handleC'],['Given','given'],['Ready','ready'],
+  ['Received','received'],['Balance (to produce)','balance'],['Ready at Contractor','readyAt'],['WIP','wip'],['Status','status'],['Last Updated','updated'],['Remark','remark']];
+function infoWork(i){ const r = darshan.work.rows[i]; showInfo('Contractor Work', r.pr + ' · ' + r.contractor, WORK_INFO.map(([l, k]) => [l, r[k]])); }
 function editWork(i){
   const r = darshan.work.rows[i];
   $('edTitle').textContent = 'Contractor Work';
   $('edSub').textContent = r.pr + ' · ' + r.contractor;
   $('edBody').innerHTML =
-    '<div class="sec"><div class="qa">' + qa('Item', r.item) + qa('Given', fmtN(r.given)) + '</div></div>' +
-    '<div class="two"><div><label class="flabel" for="wkReady">Ready</label>' +
-      '<input id="wkReady" class="field" type="number" inputmode="numeric" min="0" step="1" value="' + esc(r.readyRaw) + '"></div>' +
-    '<div><label class="flabel" for="wkRecv">Received</label>' +
-      '<input id="wkRecv" class="field" type="number" inputmode="numeric" min="0" step="1" value="' + esc(r.receivedRaw) + '"></div></div>' +
+    '<div class="facts">' + fact('Company', r.company) + fact('Brand', r.brand) + fact('Frame', r.frame) + fact('Given', fmtN(r.given)) + '</div>' +
+    '<div class="two"><div><label class="flabel" for="wkReady">Ready</label><input id="wkReady" class="field" type="number" inputmode="numeric" min="0" step="1" value="' + esc(r.readyRaw) + '"></div>' +
+    '<div><label class="flabel" for="wkRecv">Received</label><input id="wkRecv" class="field" type="number" inputmode="numeric" min="0" step="1" value="' + esc(r.receivedRaw) + '"></div></div>' +
+    (r.hasRemark ? '<div><label class="flabel" for="wkRem">Remark</label><textarea id="wkRem" class="field">' + esc(r.remark) + '</textarea></div>' : '') +
     '<div class="hint">Everything else on this row stays as it is in the sheet.</div>';
   const b = $('edSave'); b.classList.remove('hidden');
   b.onclick = () => {
-    const rd = $('wkReady').value, rc = $('wkRecv').value;
-    if (rd === r.readyRaw && rc === r.receivedRaw) { toast('No changes to save.'); return; }
-    if (rc !== '' && rd !== '' && n0(rc) > n0(rd) && !confirm('Received is more than Ready. Save anyway?')) return;
-    doSave(() => call('apiSaveWork', session.token, r.row, r.pr,
-      rd === r.readyRaw ? null : rd, rc === r.receivedRaw ? null : rc));
+    const rd = $('wkReady').value, rc = $('wkRecv').value, rm = $('wkRem') ? $('wkRem').value : r.remark;
+    if (rd === r.readyRaw && rc === r.receivedRaw && rm === r.remark) { toast('No changes to save.'); return; }
+    if (rd !== '' && n0(rd) > r.given && !confirm('Ready is more than Given. Save anyway?')) return;
+    if (rc !== '' && n0(rc) > n0(rd) && !confirm('Received is more than Ready. Save anyway?')) return;
+    doSave(() => call('apiSaveWork', session.token, r.row, r.pr, rd === r.readyRaw ? null : rd, rc === r.receivedRaw ? null : rc, rm === r.remark ? null : rm));
   };
   openModal('edModal');
 }
 
-/* ---------- Dashboards ---------- */
-function sumRows(rows){
-  const t = { prs: rows.length, given: 0, ready: 0, received: 0, balance: 0, readyAt: 0, wip: 0 };
-  rows.forEach(r => ['given','ready','received','balance','readyAt','wip'].forEach(k => t[k] += n0(r[k])));
-  return t;
-}
-function contractorNames(){
-  const s = [];
-  (darshan.work ? darshan.work.rows : []).forEach(r => { if (r.contractor && s.indexOf(r.contractor) === -1) s.push(r.contractor); });
-  return s.sort((a, b) => a.localeCompare(b));
-}
-function kpiTiles(t){
-  return '<div class="kpis">' + [['Given', t.given, ''], ['Ready', t.ready, 'k2'], ['Received', t.received, 'k3'],
-    ['Balance', t.balance, 'k4'], ['Ready at Contr.', t.readyAt, 'k5'], ['WIP', t.wip, 'k6']]
-    .map(([l, v, c]) => '<div class="kpi ' + c + '"><small>' + l + '</small><b>' + fmtN(v) + '</b></div>').join('') + '</div>';
-}
-const numTds = t => ['given','ready','received','balance','readyAt','wip'].map(k => '<td class="r">' + fmtN(t[k]) + '</td>').join('');
-const numThs = '<th class="r">Given</th><th class="r">Ready</th><th class="r">Received</th><th class="r">Balance</th><th class="r">Ready at Contr.</th><th class="r">WIP</th>';
-
+/* ---------- Contractor View / Summary ---------- */
 function renderCView(){
   if (!darshan.work) return '<div class="empty">Contractor Work tab could not be read.</div>';
   const names = contractorNames();
   if (!names.length) return '<div class="empty">No contractors in Contractor Work yet.</div>';
   if (names.indexOf(cvName) === -1) cvName = names[0];
-  const rows = darshan.work.rows.filter(r => r.contractor === cvName && qMatch([r.pr, r.item]));
+  const rows = darshan.work.rows.filter(r => r.contractor === cvName && qMatch([r.pr, r.company, r.brand, r.frame, r.status]));
   const t = sumRows(rows);
   return '<div class="cv-pick"><span class="flabel" style="margin:0">Contractor</span>' +
       '<select onchange="cvName=this.value;render()">' + names.map(n => '<option' + (n === cvName ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select>' +
-      '<span class="hint">' + t.prs + ' PR line' + (t.prs === 1 ? '' : 's') + '</span></div>' +
-    kpiTiles(t) +
-    '<div class="tblw"><table class="tbl"><thead><tr><th>PR Number</th><th>Item</th>' + numThs + '</tr></thead><tbody>' +
-      (rows.length ? rows.map(r => '<tr><td><b>' + esc(r.pr) + '</b></td><td>' + esc(r.item) + '</td>' + numTds(r) + '</tr>').join('') +
-        '<tr class="tot"><td>Total</td><td></td>' + numTds(t) + '</tr>'
-      : '<tr><td colspan="8" class="hint">No PRs for this contractor.</td></tr>') +
-    '</tbody></table></div>';
+      '<span class="hint">' + t.prs + ' PR line' + (t.prs === 1 ? '' : 's') + '</span></div>' + workKpis(t) +
+    '<div class="tblw"><table class="tbl" style="min-width:1400px"><thead><tr><th>PR No.</th><th>Name of Company</th><th>Brand/Logo</th><th>Frame</th>' +
+      '<th>Fabric Quality</th><th>Fabric Colour</th><th>Handle Type</th><th>Handle Colour</th>' + numThs + '<th>Status</th></tr></thead><tbody>' +
+      (rows.length ? rows.map(r => '<tr class="click" onclick="infoWork(' + darshan.work.rows.indexOf(r) + ')"><td><b>' + esc(r.pr) + '</b></td><td>' + esc(r.company) + '</td><td>' + esc(r.brand) +
+        '</td><td>' + esc(r.frame) + '</td><td>' + esc(r.fabricQ) + '</td><td>' + esc(r.fabricC) + '</td><td>' + esc(r.handleT) + '</td><td>' + esc(r.handleC) + '</td>' +
+        numTds(r) + '<td>' + stt(r.status) + '</td></tr>').join('') +
+        '<tr class="tot"><td>Total</td><td colspan="7"></td>' + numTds(t) + '<td></td></tr>'
+      : '<tr><td colspan="15" class="hint">No PRs for this contractor.</td></tr>') + '</tbody></table></div>';
 }
-
 function renderSummary(){
   if (!darshan.work) return '<div class="empty">Contractor Work tab could not be read.</div>';
   const names = contractorNames().filter(n => qMatch([n]));
-  const all = darshan.work.rows.filter(r => r.contractor && names.indexOf(r.contractor) > -1);
+  const all = darshan.work.rows.filter(r => names.indexOf(r.contractor) > -1);
   const T = sumRows(all);
-  return kpiTiles(T) +
-    '<div class="tblw"><table class="tbl"><thead><tr><th>Contractor Name</th><th class="r">PR Lines</th>' + numThs + '</tr></thead><tbody>' +
-    names.map(n => {
-      const t = sumRows(all.filter(r => r.contractor === n));
-      return '<tr class="click" onclick="cvName=' + esc(JSON.stringify(n)) + ';setTab(\'CVIEW\')"><td><b>' + esc(n) + '</b></td><td class="r">' + t.prs + '</td>' + numTds(t) + '</tr>';
-    }).join('') +
-    '<tr class="tot"><td>Total</td><td class="r">' + T.prs + '</td>' + numTds(T) + '</tr>' +
-    '</tbody></table></div><div class="hint" style="margin-top:8px">Tap a contractor to open their Contractor View.</div>';
+  return workKpis(T) + '<div class="tblw"><table class="tbl"><thead><tr><th>Contractor Name</th><th class="r">PR Lines</th>' + numThs + '</tr></thead><tbody>' +
+    names.map(n => { const t = sumRows(all.filter(r => r.contractor === n));
+      return '<tr class="click" onclick="cvName=' + esc(JSON.stringify(n)) + ';setTab(\'CVIEW\')"><td><b>' + esc(n) + '</b></td><td class="r">' + t.prs + '</td>' + numTds(t) + '</tr>'; }).join('') +
+    '<tr class="tot"><td>Total</td><td class="r">' + T.prs + '</td>' + numTds(T) + '</tr></tbody></table></div>' +
+    '<div class="hint">Tap a contractor to open their Contractor View.</div>';
+}
+
+/* ---------- Frame Contractor ---------- */
+function frameCalc(b){   // live totals from the entry rows
+  const t = { doz: 0, pcs: 0, rcvd: 0, bal: 0, cost: 0 };
+  b.rows.forEach(r => { const d = n0(r.doz), rc = n0(r.rcvd), p = n0(r.price);
+    t.doz += d; t.rcvd += rc; if (r.doz !== '') { t.pcs += d * 12; t.bal += d - rc; } if (r.doz !== '' && r.price !== '') t.cost += d * p; });
+  return t;
+}
+function frameTotals(blocks){
+  const t = { doz: 0, pcs: 0, rcvd: 0, bal: 0, cost: 0 };
+  blocks.forEach(b => { const c = frameCalc(b); Object.keys(t).forEach(k => t[k] += c[k]); });
+  return t;
+}
+const frId = i => 'fr_' + i;
+function renderFrames(){
+  const F = darshan.frames;
+  if (!F) return '<div class="empty">Frame Contractor tab could not be read.</div>';
+  const blocks = F.blocks.map((b, i) => [b, i]).filter(([b]) => qMatch([b.name]));
+  const T = frameTotals(blocks.map(x => x[0]));
+  let h = '<div class="kpis">' + kpi('Frames', blocks.length) + kpi('Ordered + opening (doz)', fmtD(T.doz), 'n-given') +
+    kpi('Ordered (pcs)', fmtN(T.pcs), 'n-qty') + kpi('Received (doz)', fmtD(T.rcvd), 'n-recv') + kpi('Balance (doz)', fmtD(T.bal), 'n-bal') +
+    kpi('Received %', pct(T.rcvd, T.doz), 'n-rac') + kpi('Total cost', rupee(T.cost), 'n-wip') + '</div>';
+  h += '<div class="tblw"><table class="tbl"><thead><tr><th>Frame</th><th class="r">Dozen</th><th class="r">Pcs</th><th class="r">Rcvd</th><th class="r">Balance</th><th class="r">Rcvd %</th><th class="r">Cost</th></tr></thead><tbody>' +
+    blocks.map(([b, i]) => { const c = frameCalc(b);
+      return '<tr class="click" onclick="document.getElementById(\'' + frId(i) + '\').scrollIntoView({behavior:\'smooth\'})"><td><b style="color:var(--blue)">' + esc(b.name) + ' ↓</b></td>' +
+        '<td class="r c-given">' + fmtD(c.doz) + '</td><td class="r">' + fmtN(c.pcs) + '</td><td class="r c-recv">' + fmtD(c.rcvd) + '</td><td class="r c-bal">' + fmtD(c.bal) +
+        '</td><td class="r c-rac">' + pct(c.rcvd, c.doz) + '</td><td class="r c-wip">' + rupee(c.cost) + '</td></tr>'; }).join('') +
+    '<tr class="tot"><td>Total</td><td class="r">' + fmtD(T.doz) + '</td><td class="r">' + fmtN(T.pcs) + '</td><td class="r">' + fmtD(T.rcvd) + '</td><td class="r">' + fmtD(T.bal) +
+    '</td><td class="r">' + pct(T.rcvd, T.doz) + '</td><td class="r">' + rupee(T.cost) + '</td></tr></tbody></table></div>';
+  return h + blocks.map(([b, i]) => frameBlock(b, i)).join('');
+}
+function frameBlock(b, i){
+  const ed = darshan.canEdit;
+  const inp = (r, j, k, cls) => ed ? '<input class="' + (cls || '') + '" data-f="' + i + '" data-j="' + j + '" data-k="' + k + '" value="' + esc(k === 'label' ? r.label : r[k]) + '" oninput="frameEdit(this)"' + (k === 'label' ? '' : ' inputmode="decimal"') + '>'
+                                    : esc(k === 'label' ? r.label : r[k]);
+  const rowsH = b.rows.map((r, j) => { const d = n0(r.doz), has = r.doz !== '';
+    return '<tr class="' + (r.opening ? 'open' : '') + '"><td' + (r.opening || !ed ? ' class="ro" style="text-align:' + (r.opening ? 'center' : 'left') + '"' : '') + '>' +
+      (r.opening ? 'Opening Stock' : inp(r, j, 'label', 'lbl')) + '</td>' +
+      '<td' + (ed ? '' : ' class="ro"') + '>' + inp(r, j, 'doz') + '</td>' +
+      '<td class="g" id="' + frId(i) + '_p' + j + '">' + (has ? fmtN(d * 12) : '') + '</td>' +
+      '<td' + (ed ? '' : ' class="ro"') + '>' + inp(r, j, 'rcvd') + '</td>' +
+      '<td class="g" id="' + frId(i) + '_b' + j + '">' + (has ? fmtD(d - n0(r.rcvd)) : '') + '</td>' +
+      '<td' + (ed ? '' : ' class="ro"') + '>' + inp(r, j, 'price') + '</td>' +
+      '<td class="g" id="' + frId(i) + '_c' + j + '">' + (has && r.price !== '' ? rupee(d * n0(r.price)) : '') + '</td></tr>'; }).join('');
+  return '<div class="fr" id="' + frId(i) + '"><table><thead><tr><th>' + esc(b.name) + '</th><th>Dozen</th><th>Pcs</th><th>Rcvd</th><th>Balance</th><th>Price/Doz</th><th>Cost</th></tr></thead>' +
+    '<tbody>' + rowsH + '</tbody><tbody id="' + frId(i) + '_tail">' + frameTail(b) + '</tbody></table>' +
+    (ed ? '<div class="fr-foot"><button onclick="frameAdd(' + i + ')">+ Add row</button><button class="primary" onclick="frameSave(' + i + ')">Save ' + esc(b.name) + '</button></div>' : '') + '</div>';
+}
+function frameTail(b){
+  const c = frameCalc(b), od = b.ord ? n0(b.ord.doz) : 0, op = b.ord ? n0(b.ord.pcs) : 0;
+  const sd = c.doz - od, sp = c.pcs - op, sr = c.rcvd - od;
+  const neg = v => v < 0 ? ' class="neg"' : '';
+  return '<tr class="tot"><td>Total Frame</td><td>' + fmtD(c.doz) + '</td><td>' + fmtN(c.pcs) + '</td><td>' + fmtD(c.rcvd) + '</td><td>' + fmtD(c.bal) + '</td><td></td><td>' + rupee(c.cost) + '</td></tr>' +
+    '<tr class="ord"><td>Orders Till Date</td><td>' + fmtD(od) + '</td><td>' + fmtN(op) + '</td><td>' + fmtD(od) + '</td><td></td><td></td><td></td></tr>' +
+    '<tr class="sell"><td>To Sell</td><td' + neg(sd) + '>' + fmtD(sd) + '</td><td' + neg(sp) + '>' + fmtN(sp) + '</td><td' + neg(sr) + '>' + fmtD(sr) + '</td><td></td><td></td><td></td></tr>' +
+    '<tr class="oo"><td colspan="7">' + esc(b.oo || '📋 OPEN ORDERS  –  0 lines  ·  Qty 0') + '</td></tr>';
+}
+function frameEdit(el){
+  const i = +el.dataset.f, j = +el.dataset.j, b = darshan.frames.blocks[i], r = b.rows[j];
+  r[el.dataset.k] = el.value.trim(); r._dirty = true;
+  const d = n0(r.doz), has = r.doz !== '';
+  $(frId(i) + '_p' + j).textContent = has ? fmtN(d * 12) : '';
+  $(frId(i) + '_b' + j).textContent = has ? fmtD(d - n0(r.rcvd)) : '';
+  $(frId(i) + '_c' + j).textContent = has && r.price !== '' ? rupee(d * n0(r.price)) : '';
+  $(frId(i) + '_tail').innerHTML = frameTail(b);
+}
+async function frameSave(i){
+  const b = darshan.frames.blocks[i], rows = b.rows.filter(r => r._dirty)
+    .map(r => ({ row: r.row, label: r.opening ? null : r.label, doz: r.doz, rcvd: r.rcvd, price: r.price }));
+  if (!rows.length) { toast('No changes to save.'); return; }
+  for (const r of rows) for (const k of ['doz','rcvd','price']) if (r[k] !== '' && isNaN(Number(r[k]))) { toast(b.name + ': ' + k + ' must be a number.', true); return; }
+  toast('Saving ' + b.name + '…');
+  try { darshan = await call('apiSaveFrame', session.token, b.name, b.head, rows); render(); scrollFrame(b.name); toast('✓ ' + darshan.message); }
+  catch(e) { toast(e.message, true); }
+}
+async function frameAdd(i){
+  const b = darshan.frames.blocks[i];
+  if (b.rows.some(r => r._dirty) && !confirm('Unsaved changes in ' + b.name + ' will be lost. Add row anyway?')) return;
+  toast('Adding row…');
+  try { darshan = await call('apiFrameAddRow', session.token, b.name, b.head); render(); scrollFrame(b.name); toast('✓ ' + darshan.message); }
+  catch(e) { toast(e.message, true); }
+}
+function scrollFrame(name){
+  const i = darshan.frames.blocks.findIndex(b => b.name === name);
+  if (i > -1 && $(frId(i))) $(frId(i)).scrollIntoView({ block: 'start' });
 }
 
 start();
