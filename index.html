@@ -286,6 +286,7 @@ textarea.field{min-height:96px;resize:vertical}
 .fr tr.tot td:first-child,.fr tr.ord td:first-child,.fr tr.sell td:first-child{text-align:center}
 .fr tr.oo td{background:#d0ece7;color:#0f6b5a;font-weight:800;padding:6px 8px;text-align:left;border-top:2px solid #2c5282}
 .fr .neg{color:#c0392b}
+.fr-note{margin:-10px 0 18px;padding:8px 12px;font-size:13px;font-style:italic;color:var(--muted);background:#fff8e6;border-left:4px solid #c58a00;border-radius:0 8px 8px 0}
 .frlink{color:#1a56a8;font-weight:700;text-decoration:none}.frlink:hover{text-decoration:underline}
 .fr-foot{display:flex;gap:8px;padding:8px;background:#f7f9fc;border-top:1px solid #c9d3e3}
 .fr-foot button{height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:700;color:var(--navy)}
@@ -1279,6 +1280,12 @@ function goFrame(name){
 function renderFrames(){
   const F = darshan.frames;
   if (!F) return '<div class="empty">Frame Contractor tab could not be read.</div>';
+  // note lines (e.g. "CONTRACTOR ENTRY – type contractor rows…") are shown under the table, not as rows
+  F.blocks.forEach(b => {
+    const isNote = r => /^contractor\s*entry/i.test(r.label) || (r.label.length > 40 && r.doz === '' && r.rcvd === '' && r.price === '');
+    const notes = b.rows.filter(isNote);
+    if (notes.length) { b.notes = (b.notes || []).concat(notes.map(r => r.label)); b.rows = b.rows.filter(r => !isNote(r)); }
+  });
   const blocks = F.blocks.map((b, i) => [b, i]).filter(([b]) => !isSumBlock(b) && qMatch([b.name]));
   const T = frameTotals(blocks.map(x => x[0]));
   let h = '<div class="kpis">' + kpi('Frames', blocks.length) + kpi('Ordered + opening (doz)', fmtD(T.doz), 'n-given') +
@@ -1293,10 +1300,11 @@ function renderFrames(){
           (tot ? esc(r.label) : '<a href="#" class="frlink" onclick="goFrame(' + esc(JSON.stringify(r.label)) + ');return false">' + esc(r.label) + '</a>') + '</td>' +
           '<td class="ro">' + esc(r.doz) + '</td><td class="g">' + esc(r.pcs) + '</td><td class="ro">' + esc(r.rcvd) + '</td><td class="g">' + esc(r.bal) +
           '</td><td class="ro">' + esc(r.price) + '</td><td class="g">' + esc(r.cost) + '</td></tr>'; }).join('') +
-      '</tbody></table></div>';
+      '</tbody></table></div>' + frNotes(sb);
   }
   return h + blocks.map(([b, i]) => frameBlock(b, i)).join('');
 }
+const frNotes = b => (b.notes || []).map(n => '<div class="fr-note">' + esc(n) + '</div>').join('');
 function frameBlock(b, i){
   const ed = darshan.canEdit;
   const inp = (r, j, k, cls) => ed ? '<input class="' + (cls || '') + '" data-f="' + i + '" data-j="' + j + '" data-k="' + k + '" value="' + esc(k === 'label' ? r.label : r[k]) + '" oninput="frameEdit(this)"' + (k === 'label' ? '' : ' inputmode="decimal"') + '>'
@@ -1312,7 +1320,7 @@ function frameBlock(b, i){
       '<td class="g" id="' + frId(i) + '_c' + j + '">' + (has && r.price !== '' ? rupee(d * n0(r.price)) : '') + '</td></tr>'; }).join('');
   return '<div class="fr" id="' + frId(i) + '"><table><thead><tr><th>' + esc(b.name) + '</th><th>Dozen</th><th>Pcs</th><th>Rcvd</th><th>Balance</th><th>Price/Doz</th><th>Cost</th></tr></thead>' +
     '<tbody>' + rowsH + '</tbody><tbody id="' + frId(i) + '_tail">' + frameTail(b) + '</tbody></table>' +
-    (ed ? '<div class="fr-foot"><button onclick="frameAdd(' + i + ')">+ Add row</button><button class="primary" onclick="frameSave(' + i + ')">Save ' + esc(b.name) + '</button></div>' : '') + '</div>';
+    (ed ? '<div class="fr-foot"><button onclick="frameAdd(' + i + ')">+ Add row</button><button class="primary" onclick="frameSave(' + i + ')">Save ' + esc(b.name) + '</button></div>' : '') + '</div>' + frNotes(b);
 }
 function frameTail(b){
   const c = frameCalc(b), od = b.ord ? n0(b.ord.doz) : 0, op = b.ord ? n0(b.ord.pcs) : 0;
