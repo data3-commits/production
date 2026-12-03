@@ -82,7 +82,7 @@ button{cursor:pointer}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .btn{height:46px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:700;color:var(--navy)}
 .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
-.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#111}
 .empty{text-align:center;color:var(--muted);padding:50px 10px;font-size:16px}
 
 /* ---------- Modal ---------- */
@@ -97,7 +97,7 @@ button{cursor:pointer}
 .m-head h2{margin:0;font-size:20px;letter-spacing:.5px}
 .m-head .prno small{display:block;font-size:11px;color:#c9d0e2;font-weight:600;letter-spacing:1px}
 .m-head .prno b{font-size:20px;color:var(--gold)}
-.m-head.gold{background:var(--gold);color:var(--navy)}
+.m-head.gold{background:var(--gold);color:#111}
 .m-head.gold .sub{font-size:14px;font-weight:600}
 .close{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:inherit;font-size:22px;flex:none}
 .m-head.gold .close{background:rgba(31,45,77,.12)}
@@ -397,6 +397,7 @@ textarea.field{min-height:96px;resize:vertical}
   </div>
 </div>
 
+<!-- DARSHAN EDIT MODAL (allocation / contractor work) -->
 <div id="edModal" class="overlay hidden" onclick="if(event.target===this)closeModal('edModal')">
   <div class="modal small" role="dialog" aria-modal="true">
     <div class="m-head gold">
@@ -1156,23 +1157,10 @@ function renderAlloc(){
     return '<article class="card ' + cls + '">' +
       '<div class="card-head"><div><div class="pr">' + esc(r.pr) + '</div><div class="item">' + esc(r.item) + '</div></div>' + daysBadge(r.days) + '</div>' +
       allocFacts(r) +
-      '<div class="nums">' +
-  nm('Qty', r.qty, 'n-qty') +
-  nm('Allocated', x.a, 'n-alloc') +
-  nm('Unallocated', x.u, 'n-unalloc') +
-'</div>' +
-
-'<div class="slots">' +
-  '<div class="wf-title">CONTRACTORS</div>' +
-  (used.length
-    ? used.map(([k, s]) =>
-        '<div class="slot-line"><span>' + k + '. <b>' +
-        esc(s.name || '—') +
-        '</b></span><span>' + esc(s.qty || '—') +
-        '</span></div>'
-      ).join('')
-    : '<div class="hint">Not allocated yet</div>') +
-'</div>' +
+      '<div class="nums">' + nm('Qty', r.qty, 'n-qty') + nm('Allocated', x.a, 'n-alloc') + nm('Unallocated', x.u, 'n-unalloc') + '</div>' +
+      '<div class="slots"><div class="wf-title">CONTRACTORS</div>' +
+        (used.length ? used.map(([k, s]) => '<div class="slot-line"><span>' + k + '. <b>' + esc(s.name || '—') + '</b></span><span>' + esc(s.qty || '—') + '</span></div>').join('')
+                     : '<div class="hint">Not allocated yet</div>') + '</div>' +
       '<div class="actions">' +
         (darshan.canEdit ? '<button class="btn gold" style="grid-column:1/-1" onclick="editAlloc(' + i + ')">Allocate</button>' : '') +
       '</div></article>';
@@ -1184,13 +1172,12 @@ function editAlloc(i){
   $('edTitle').textContent = 'PR Allocation';
   $('edSub').textContent = r.pr + ' · ' + r.item + (r.qty ? ' · Qty ' + r.qty : '');
   const opts = cur => '<option value="">— none —</option>' + A.contractors.map(c => '<option' + (c === cur ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
-  let h = allocFacts(r);
+  let h = allocFacts(r) + '<div class="nums" id="alTot"></div>';
   for (let k = 0; k < A.slotCount; k++) {
     const s = r.slots[k] || { name: '', qty: '' };
     h += '<div class="alloc-row"><div class="n">' + (k + 1) + '</div><select class="field" id="alN' + k + '">' + opts(s.name) + '</select>' +
       '<input class="field" id="alQ' + k + '" type="number" inputmode="numeric" min="0" step="1" placeholder="Qty" value="' + esc(s.qty) + '" oninput="allocTotal()"></div>';
   }
-  h += '<div class="nums" id="alTot"></div>';
   $('edBody').innerHTML = h; allocTotal();
   const b = $('edSave'); b.classList.remove('hidden'); b.onclick = () => saveAlloc(i);
   openModal('edModal');
