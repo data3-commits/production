@@ -275,17 +275,18 @@ textarea.field{min-height:96px;resize:vertical}
 .fr th{background:#2c5f8d;color:#fff;font-weight:700;padding:8px 10px;border-left:1px solid #fff;text-align:center}
 .fr th:first-child{text-align:left;font-size:17px;border-left:0}
 .fr td{border:1px solid #c9d3e3;padding:0;height:36px}
-.fr td input{width:100%;height:36px;border:0;background:transparent;padding:0 8px;font-size:14px;text-align:right}
+.fr td input{width:100%;height:36px;border:0;background:transparent;padding:0 8px;font-size:14px;text-align:center}
 .fr td input.lbl{text-align:left}
-.fr td.g{background:#f0f0f0;text-align:right;padding:0 8px}
-.fr td.ro{padding:0 8px;text-align:right}
+.fr td.g{background:#f0f0f0;text-align:center;padding:0 8px}
+.fr td.ro{padding:0 8px;text-align:center}
 .fr tr.open td{background:#e8f5ee;font-style:italic;font-weight:700}
-.fr tr.tot td,.fr tr.ord td,.fr tr.sell td{font-weight:800;padding:0 8px;text-align:right}
+.fr tr.tot td,.fr tr.ord td,.fr tr.sell td{font-weight:800;padding:0 8px;text-align:center}
 .fr tr.tot td{background:#fff2cc;border-top:2px solid #2c5282}
 .fr tr.ord td,.fr tr.sell td{background:#fcefe8}
 .fr tr.tot td:first-child,.fr tr.ord td:first-child,.fr tr.sell td:first-child{text-align:center}
 .fr tr.oo td{background:#d0ece7;color:#0f6b5a;font-weight:800;padding:6px 8px;text-align:left;border-top:2px solid #2c5282}
 .fr .neg{color:#c0392b}
+.frlink{color:#1a56a8;font-weight:700;text-decoration:none}.frlink:hover{text-decoration:underline}
 .frlist{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .frlist button{height:40px;padding:0 14px;border-radius:999px;border:1px solid #2c5282;background:#fff;color:#1a56a8;font-weight:700}
 .frlist button:hover{background:#e4eefb}
@@ -1111,8 +1112,8 @@ function renderDS(){
       bals.map(([n, b]) => '<div class="barl"><span>' + esc(n) + '</span><i style="width:' + Math.max(2, b / max * 100) + '%"></i><b style="text-align:right">' + fmtN(b) + '</b></div>').join('') + '</div>';
   }
   const F = darshan.frames;
-  if (F) { const t = frameTotals(F.blocks);
-    h += '<div class="h3">FRAMES</div><div class="kpis">' + kpi('Frames', F.blocks.length) + kpi('Ordered + opening (doz)', fmtD(t.doz), 'n-given') +
+  if (F) { const t = frameTotals(realBlocks(F));
+    h += '<div class="h3">FRAMES</div><div class="kpis">' + kpi('Frames', realBlocks(F).length) + kpi('Ordered + opening (doz)', fmtD(t.doz), 'n-given') +
       kpi('Received (doz)', fmtD(t.rcvd), 'n-recv') + kpi('Balance (doz)', fmtD(t.bal), 'n-bal') + kpi('Received %', pct(t.rcvd, t.doz), 'n-rac') + '</div>'; }
   const att = [];
   if (A) A.rows.forEach(r => { const d = daysNum(r.days), x = allocOf(r);
@@ -1272,16 +1273,31 @@ function frameTotals(blocks){
   return t;
 }
 const frId = i => 'fr_' + i;
+const isSumBlock = b => /^frames?$/i.test(String(b.name).trim());
+const realBlocks = F => F.blocks.filter(b => !isSumBlock(b));
+function goFrame(name){
+  const i = darshan.frames.blocks.findIndex(b => !isSumBlock(b) && b.name.trim().toLowerCase() === String(name).trim().toLowerCase());
+  if (i > -1) $(frId(i)).scrollIntoView({ behavior: 'smooth' }); else toast('No table for ' + name, true);
+}
 function renderFrames(){
   const F = darshan.frames;
   if (!F) return '<div class="empty">Frame Contractor tab could not be read.</div>';
-  const blocks = F.blocks.map((b, i) => [b, i]).filter(([b]) => qMatch([b.name]));
+  const blocks = F.blocks.map((b, i) => [b, i]).filter(([b]) => !isSumBlock(b) && qMatch([b.name]));
   const T = frameTotals(blocks.map(x => x[0]));
   let h = '<div class="kpis">' + kpi('Frames', blocks.length) + kpi('Ordered + opening (doz)', fmtD(T.doz), 'n-given') +
     kpi('Ordered (pcs)', fmtN(T.pcs), 'n-qty') + kpi('Received (doz)', fmtD(T.rcvd), 'n-recv') + kpi('Balance (doz)', fmtD(T.bal), 'n-bal') +
     kpi('Received %', pct(T.rcvd, T.doz), 'n-rac') + kpi('Total cost', rupee(T.cost), 'n-wip') + '</div>';
-  h += '<div class="h3">FRAMES</div><div class="frlist">' + blocks.map(([b, i]) =>
-    '<button onclick="document.getElementById(\'' + frId(i) + '\').scrollIntoView({behavior:\'smooth\'})">' + esc(b.name) + '</button>').join('') + '</div>';
+  const sb = F.blocks.find(isSumBlock);
+  if (sb) {
+    h += '<div class="fr"><table><thead><tr><th>Frame</th><th>Dozen</th><th>Pcs</th><th>Rcvd</th><th>Balance</th><th>Rcvd %</th><th>Cost</th></tr></thead><tbody>' +
+      sb.rows.concat(sb.total ? [sb.total] : []).filter(r => r.label && qMatch([r.label])).map(r => {
+        const tot = /^total/i.test(r.label);
+        return '<tr class="' + (tot ? 'tot' : '') + '"><td class="ro" style="text-align:left">' +
+          (tot ? esc(r.label) : '<a href="#" class="frlink" onclick="goFrame(' + esc(JSON.stringify(r.label)) + ');return false">' + esc(r.label) + '</a>') + '</td>' +
+          '<td class="ro">' + esc(r.doz) + '</td><td class="g">' + esc(r.pcs) + '</td><td class="ro">' + esc(r.rcvd) + '</td><td class="g">' + esc(r.bal) +
+          '</td><td class="ro">' + esc(r.price) + '</td><td class="g">' + esc(r.cost) + '</td></tr>'; }).join('') +
+      '</tbody></table></div>';
+  }
   return h + blocks.map(([b, i]) => frameBlock(b, i)).join('');
 }
 function frameBlock(b, i){
