@@ -300,6 +300,39 @@ textarea.field{min-height:96px;resize:vertical}
 .fr-foot{display:flex;gap:8px;padding:8px;background:#f7f9fc;border-top:1px solid #c9d3e3}
 .fr-foot button{height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:700;color:var(--navy)}
 .fr-foot button.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+/* ---------- Contractor View: column picker ---------- */
+.cv-cols{position:relative}
+.cv-cols summary{list-style:none;height:46px;display:flex;align-items:center;padding:0 14px;border:1px solid var(--line);
+  border-radius:10px;background:#fff;font-weight:700;color:var(--navy);cursor:pointer}
+.cv-cols summary::-webkit-details-marker{display:none}
+.cv-cols .cv-pan{position:absolute;top:50px;left:0;z-index:15;background:#fff;border-radius:12px;padding:10px 12px;
+  box-shadow:0 8px 24px rgba(0,0,0,.22);min-width:230px}
+.cv-cols label{display:flex;align-items:center;gap:8px;padding:6px 2px;font-size:14px}
+.cv-cols input{width:18px;height:18px}
+
+/* ---------- PHONE ONLY ---------- */
+@media(max-width:699px){
+  .top{position:static;padding:8px 10px}           /* header scrolls away – no more half-screen bar */
+  .top-in{gap:8px}
+  .brand small{display:none} .brand b{font-size:17px}
+  .user{font-size:13px;padding:3px 10px 3px 3px} .avatar{width:28px;height:28px} .user .lo{display:none}
+  .tools{flex-wrap:nowrap;gap:6px}
+  .search{height:40px;min-width:0;font-size:15px}
+  .select{height:40px;min-width:0;max-width:120px;font-size:14px}
+  .icon-btn{height:40px;min-width:40px}
+  /* tabs: one thin row you swipe sideways */
+  .dates{flex-wrap:nowrap;overflow-x:auto;padding:4px;gap:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .dates::-webkit-scrollbar{display:none}
+  .dtab,.dsel-btn{height:34px;padding:0 10px;font-size:13px;margin:0}
+  /* date picker opens as a bottom sheet */
+  .dsel-pan{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;max-height:75vh;overflow:auto;border-radius:16px 16px 0 0;z-index:50}
+  .wrap{padding:10px 8px 30px}
+  .kpis{gap:6px;margin:6px 0 10px} .kpi{padding:8px} .kpi b{font-size:19px}
+  .cv-pick select{min-width:0;flex:1}
+  .cv-cols .cv-pan{position:fixed;top:auto;bottom:0;left:0;right:0;border-radius:16px 16px 0 0;z-index:50}
+  .tbl{font-size:13px} .tbl td,.tbl th{padding:7px 8px}
+}
 </style>
 </head>
 <body>
@@ -322,12 +355,12 @@ textarea.field{min-height:96px;resize:vertical}
       <div class="top-row">
         <div class="brand"><small>AVON · EUME</small><b>Production</b></div>
         <button class="user" onclick="logout()" title="Log out / switch account" aria-label="Log out">
-          <span class="avatar" id="uAvatar"></span><span id="uName"></span><span style="opacity:.7;font-size:12px">&nbsp;Log out</span>
+          <span class="avatar" id="uAvatar"></span><span id="uName"></span><span class="lo" style="opacity:.7;font-size:12px">&nbsp;Log out</span>
         </button>
       </div>
       <div class="tools">
         <input id="search" class="search" type="search" placeholder="Search PR, item, SKU, brand" oninput="render()" aria-label="Search">
-        <select id="person" class="select hidden" onchange="loadList()" aria-label="Production person"></select>
+        <select id="person" class="select hidden" onchange="renderTabs();loadList()" aria-label="Production person"></select>
         <button class="icon-btn" onclick="refreshAll()" aria-label="Refresh" title="Refresh (fresh from sheets)">&#x21bb;</button>
       </div>
       <div class="dates">
@@ -1018,7 +1051,13 @@ const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 + '%' : '—';
 
 function renderTabs(){
   const t = $('tabs');
-  if (!hasDarshan()) { t.innerHTML = ''; return; }
+  // Darshan tabs only when "Everyone" or "Darshan" is picked (or the user has no person filter)
+  const pv = $('person').value || '';
+  if (!hasDarshan() || ['', 'ALL', 'Darshan'].indexOf(pv) === -1) {
+    t.innerHTML = '';
+    if (dTab !== 'PRS') setTab('PRS');
+    return;
+  }
   t.innerHTML = D_TABS.map(([k, l]) => '<button class="dtab' + (dTab === k ? ' on' : '') +
     '" onclick="setTab(\'' + k + '\')">' + l + '</button>').join('');
 }
@@ -1244,6 +1283,22 @@ function editWork(i){
 }
 
 /* ---------- Contractor View / Summary ---------- */
+/* Columns from PR No. to Handle Colour can be picked; Given and everything after it is always shown */
+const CV_COLS = [['pr','PR No.'],['company','Name of Company'],['brand','Brand/Logo'],['frame','Frame'],
+  ['fabricQ','Fabric Quality'],['fabricC','Fabric Colour'],['handleT','Handle Type'],['handleC','Handle Colour']];
+let cvCols = (() => { try { const s = JSON.parse(localStorage.getItem('pwCvCols') || 'null'); if (Array.isArray(s)) return s; } catch(e){}
+  return CV_COLS.map(c => c[0]); })();
+let cvOpen = false;
+function cvToggle(k, on){
+  cvCols = CV_COLS.map(c => c[0]).filter(x => x === k ? on : cvCols.indexOf(x) > -1);
+  try { localStorage.setItem('pwCvCols', JSON.stringify(cvCols)); } catch(e){}
+  render();
+}
+function cvAll(on){
+  cvCols = on ? CV_COLS.map(c => c[0]) : [];
+  try { localStorage.setItem('pwCvCols', JSON.stringify(cvCols)); } catch(e){}
+  render();
+}
 function renderCView(){
   if (!darshan.work) return '<div class="empty">Contractor Work tab could not be read.</div>';
   const names = contractorNames();
@@ -1251,16 +1306,25 @@ function renderCView(){
   if (names.indexOf(cvName) === -1) cvName = names[0];
   const rows = darshan.work.rows.filter(r => r.contractor === cvName && qMatch([r.pr, r.company, r.brand, r.frame, r.status]));
   const t = sumRows(rows);
+  const cols = CV_COLS.filter(c => cvCols.indexOf(c[0]) > -1), n = cols.length;
+  const picker = '<details class="cv-cols"' + (cvOpen ? ' open' : '') + ' ontoggle="cvOpen=this.open">' +
+    '<summary>☰ Columns (' + n + '/' + CV_COLS.length + ')</summary><div class="cv-pan">' +
+    CV_COLS.map(([k, l]) => '<label><input type="checkbox"' + (cvCols.indexOf(k) > -1 ? ' checked' : '') +
+      ' onchange="cvToggle(\'' + k + '\',this.checked)">' + esc(l) + '</label>').join('') +
+    '<div class="dsel-foot"><button onclick="cvAll(false)">None</button><button onclick="cvAll(true)">All</button>' +
+    '<button class="on" onclick="cvOpen=false;render()">Done</button></div>' +
+    '<div class="hint" style="margin-top:6px">Given → Status are always shown.</div></div></details>';
+  const cell = (r, k) => k === 'pr' ? '<td><b>' + esc(r.pr) + '</b></td>' : '<td>' + esc(r[k]) + '</td>';
   return '<div class="cv-pick"><span class="flabel" style="margin:0">Contractor</span>' +
-      '<select onchange="cvName=this.value;render()">' + names.map(n => '<option' + (n === cvName ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select>' +
-      '<span class="hint">' + t.prs + ' PR line' + (t.prs === 1 ? '' : 's') + '</span></div>' + workKpis(t) +
-    '<div class="tblw"><table class="tbl" style="min-width:1400px"><thead><tr><th>PR No.</th><th>Name of Company</th><th>Brand/Logo</th><th>Frame</th>' +
-      '<th>Fabric Quality</th><th>Fabric Colour</th><th>Handle Type</th><th>Handle Colour</th>' + numThs + '<th>Status</th></tr></thead><tbody>' +
-      (rows.length ? rows.map(r => '<tr class="click" onclick="infoWork(' + darshan.work.rows.indexOf(r) + ')"><td><b>' + esc(r.pr) + '</b></td><td>' + esc(r.company) + '</td><td>' + esc(r.brand) +
-        '</td><td>' + esc(r.frame) + '</td><td>' + esc(r.fabricQ) + '</td><td>' + esc(r.fabricC) + '</td><td>' + esc(r.handleT) + '</td><td>' + esc(r.handleC) + '</td>' +
-        numTds(r) + '<td>' + stt(r.status) + '</td></tr>').join('') +
-        '<tr class="tot"><td>Total</td><td colspan="7"></td>' + numTds(t) + '<td></td></tr>'
-      : '<tr><td colspan="15" class="hint">No PRs for this contractor.</td></tr>') + '</tbody></table></div>';
+      '<select onchange="cvName=this.value;render()">' + names.map(x => '<option' + (x === cvName ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>' +
+      picker + '<span class="hint">' + t.prs + ' PR line' + (t.prs === 1 ? '' : 's') + '</span></div>' + workKpis(t) +
+    '<div class="tblw"><table class="tbl" style="min-width:' + (n * 140 + 760) + 'px"><thead><tr>' +
+      cols.map(c => '<th>' + esc(c[1]) + '</th>').join('') + numThs + '<th>Status</th></tr></thead><tbody>' +
+      (rows.length ? rows.map(r => '<tr class="click" onclick="infoWork(' + darshan.work.rows.indexOf(r) + ')">' +
+          cols.map(c => cell(r, c[0])).join('') + numTds(r) + '<td>' + stt(r.status) + '</td></tr>').join('') +
+        '<tr class="tot">' + (n ? '<td>Total</td>' + (n > 1 ? '<td colspan="' + (n - 1) + '"></td>' : '') : '') +
+          numTds(t) + '<td>' + (n ? '' : 'Total') + '</td></tr>'
+      : '<tr><td colspan="' + (n + 7) + '" class="hint">No PRs for this contractor.</td></tr>') + '</tbody></table></div>';
 }
 function renderSummary(){
   if (!darshan.work) return '<div class="empty">Contractor Work tab could not be read.</div>';
