@@ -211,7 +211,7 @@ textarea.field{min-height:96px;resize:vertical}
   .m-head,.sec-h{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 .dsel{position:relative}
-.dsel-btn{height:40px;border:1px solid #fff;border-radius:8px;padding:0 12px;background:#fff;color:#1f4e57 !important;font-weight:700;font-size:14px}
+.dsel-btn{height:42px;border:1px solid #9cc3ca;border-radius:9px;padding:0 14px;background:#fff;color:#1f4e57 !important;font-weight:700;font-size:15px;margin-right:6px}
 .dsel-pan{position:absolute;top:46px;left:0;z-index:30;width:min(92vw,320px);background:#fff;color:var(--text);
   border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:12px}
 .dsel-quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
@@ -229,11 +229,11 @@ textarea.field{min-height:96px;resize:vertical}
 .dsel-foot button.on{color:#fff !important}
 
 /* ---------- Darshan tabs ---------- */
-.dtab{height:40px;border:1px solid #1f4e57;border-radius:8px;padding:0 14px;background:#2a5e68;
-  color:#fff !important;font-weight:700;font-size:14px;white-space:nowrap;flex:none;letter-spacing:.2px}
-.dtab:hover{background:#1f4e57}
-.dtab.on{background:#fff;color:#1f4e57 !important;border-color:#fff;box-shadow:inset 0 -4px 0 var(--gold)}
-.dates{flex-wrap:wrap;gap:8px}
+.dtab{height:42px;border:0;border-radius:9px;padding:0 16px;background:transparent;
+  color:#1f4e57 !important;font-weight:700;font-size:15px;white-space:nowrap;flex:none}
+.dtab:hover{background:#d3e7ea}
+.dtab.on{background:#45818e;color:#fff !important;box-shadow:0 2px 6px rgba(31,78,87,.35)}
+.dates{flex-wrap:wrap;gap:4px;background:#eaf3f5;border-radius:12px;padding:6px;align-items:center}
 .dsel{flex:none}.dsel-btn{white-space:nowrap}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .nm{border-radius:8px;padding:6px 8px;font-size:12px;font-weight:700}
@@ -1075,7 +1075,7 @@ const WORK_DETAIL = [['Name of Company','company'],['Brand/Logo Name','brand'],[
   ['Fabric Colour','fabricC'],['Handle Type','handleT'],['Handle Colour','handleC']];
 const workFacts = r => allFacts(WORK_DETAIL.map(([l, k]) => [l, r[k]]));
 const allocFacts = r => allFacts(r.extra.filter(p => { const h = p[0].toLowerCase().replace(/[^a-z0-9]/g, '');
-  return !/^(prno|prnumber|pr|qty|quantity|prqty|totalqty)$/.test(h) && !/allocat/.test(h); }));
+  return !/^(prno|prnumber|pr)$/.test(h) && !/qty|quantity|allocat/.test(h); }));
 function allocOf(r){ const a = r.slots.reduce((x, s) => x + n0(s.qty), 0); return { a: a, u: Math.max(n0(r.qty) - a, 0) }; }
 function contractorNames(){
   const s = [];
