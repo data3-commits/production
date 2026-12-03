@@ -26,19 +26,19 @@ button{cursor:pointer}
 
 /* ---------- Top bar ---------- */
 .top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;
-  padding:14px 16px 12px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
-.top-in{max-width:none;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+  padding:14px clamp(10px,2vw,28px) 12px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.top-in{max-width:none;margin:0;display:flex;flex-direction:column;gap:12px}
 .top-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.brand small{display:block;font-size:12px;letter-spacing:1.5px;color:#c9d0e2;font-weight:600}
+.brand small{display:block;font-size:12px;letter-spacing:1.5px;color:#e3f1f3;font-weight:700}
 .brand b{font-size:21px}
-.user{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);
+.user{display:flex;align-items:center;gap:8px;background:#2a5e68;
   border:0;color:#fff;border-radius:999px;padding:5px 12px 5px 5px;font-weight:600;font-size:14px}
 .avatar{width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--navy);
   display:flex;align-items:center;justify-content:center;font-weight:800}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
 .search{flex:1;min-width:200px;height:46px;border:0;border-radius:10px;padding:0 14px;font-size:16px;color:var(--text)}
 .select{height:46px;border:0;border-radius:10px;padding:0 10px;font-size:15px;color:var(--text);min-width:140px}
-.icon-btn{height:46px;min-width:46px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:20px}
+.icon-btn{height:46px;min-width:46px;border:0;border-radius:10px;background:#2a5e68;color:#fff;font-size:20px}
 
 /* ---------- Filters ---------- */
 .wrap{max-width:none;margin:0;padding:14px clamp(10px,2vw,28px) 40px}
@@ -211,7 +211,7 @@ textarea.field{min-height:96px;resize:vertical}
   .m-head,.sec-h{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 .dsel{position:relative}
-.dsel-btn{height:40px;border:0;border-radius:8px;padding:0 12px;background:#fff;color:var(--text);font-weight:600}
+.dsel-btn{height:40px;border:1px solid #fff;border-radius:8px;padding:0 12px;background:#fff;color:#1f4e57 !important;font-weight:700;font-size:14px}
 .dsel-pan{position:absolute;top:46px;left:0;z-index:30;width:min(92vw,320px);background:#fff;color:var(--text);
   border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:12px}
 .dsel-quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
@@ -229,10 +229,11 @@ textarea.field{min-height:96px;resize:vertical}
 .dsel-foot button.on{color:#fff !important}
 
 /* ---------- Darshan tabs ---------- */
-.dtab{height:40px;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:0 12px;background:rgba(255,255,255,.10);
-  color:#fff !important;font-weight:600;font-size:13px;white-space:nowrap;flex:none}
-.dtab.on{background:rgba(255,255,255,.22);border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
-.dates{flex-wrap:wrap}
+.dtab{height:40px;border:1px solid #1f4e57;border-radius:8px;padding:0 14px;background:#2a5e68;
+  color:#fff !important;font-weight:700;font-size:14px;white-space:nowrap;flex:none;letter-spacing:.2px}
+.dtab:hover{background:#1f4e57}
+.dtab.on{background:#fff;color:#1f4e57 !important;border-color:#fff;box-shadow:inset 0 -4px 0 var(--gold)}
+.dates{flex-wrap:wrap;gap:8px}
 .dsel{flex:none}.dsel-btn{white-space:nowrap}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .nm{border-radius:8px;padding:6px 8px;font-size:12px;font-weight:700}
