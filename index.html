@@ -7,7 +7,7 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{
-  --navy:#45818e; --navy2:#2c3e66; --gold:#f6b93b;
+  --navy:#45818e; --navy2:#3a6d78; --gold:#f6b93b;
   --bg:#f2f4f8; --card:#ffffff; --line:#dde2ec;
   --text:#1c2333; --muted:#566079;
   --green:#1e7d3a; --green-bg:#e3f4e8;
@@ -27,7 +27,7 @@ button{cursor:pointer}
 /* ---------- Top bar ---------- */
 .top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;
   padding:14px 16px 12px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
-.top-in{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.top-in{max-width:none;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 .top-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .brand small{display:block;font-size:12px;letter-spacing:1.5px;color:#c9d0e2;font-weight:600}
 .brand b{font-size:21px}
@@ -41,7 +41,7 @@ button{cursor:pointer}
 .icon-btn{height:46px;min-width:46px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:20px}
 
 /* ---------- Filters ---------- */
-.wrap{max-width:1200px;margin:0 auto;padding:14px 16px 40px}
+.wrap{max-width:none;margin:0;padding:14px clamp(10px,2vw,28px) 40px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px}
 .chip{flex:none;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);
   background:#fff;font-size:14px;font-weight:600;color:var(--muted)}
@@ -52,6 +52,8 @@ button{cursor:pointer}
 .grid{display:grid;grid-template-columns:1fr;gap:14px}
 @media(min-width:700px){.grid{grid-template-columns:1fr 1fr}}
 @media(min-width:1050px){.grid{grid-template-columns:1fr 1fr 1fr}}
+@media(min-width:1450px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1900px){.grid{grid-template-columns:repeat(5,1fr)}}
 .card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);
   border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;
   box-shadow:0 1px 3px rgba(20,30,60,.06)}
@@ -254,6 +256,10 @@ textarea.field{min-height:96px;resize:vertical}
 .stt{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
 .stt.ok{background:#d4edbc;color:#1e5a12}.stt.warn{background:#fde6e4;color:#8a1c12}
 .stt.wait{background:#eef0f4;color:#3b4560}.stt.prog{background:#e4eefb;color:#123e7a}
+.dtl{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border:1px solid #c9d3e3;border-radius:8px;overflow:hidden}
+.dtl th,.dtl td{border:1px solid #c9d3e3;padding:6px 8px;text-align:left;vertical-align:top}
+.dtl th{width:42%;background:#eef4f5;color:#2e5c66;font-weight:700;font-size:12px}
+.dtl td{color:var(--text);overflow-wrap:anywhere}
 .card.s-warn{background:var(--red-bg);border-left-color:var(--red)}
 .tblw{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto;margin-bottom:14px}
 .tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
@@ -1062,11 +1068,13 @@ const numTds = t => NUM_KEYS.map(([k,,, c]) => '<td class="r ' + c + '">' + fmtN
 const numThs = NUM_KEYS.map(([, l]) => '<th class="r">' + l + '</th>').join('');
 function sttClass(s){ s = String(s); return s.indexOf('⚠') > -1 ? 'warn' : s.indexOf('✅') > -1 ? 'ok' : s.indexOf('⏳') > -1 ? 'wait' : 'prog'; }
 const stt = s => s ? '<span class="stt ' + sttClass(s) + '">' + esc(s) + '</span>' : '';
-const allFacts = pairs => '<div class="facts">' + pairs.filter(p => String(p[1] == null ? '' : p[1]).trim() !== '').map(p => fact(p[0], String(p[1]))).join('') + '</div>';
+const allFacts = pairs => { const p = pairs.filter(x => String(x[1] == null ? '' : x[1]).trim() !== '');
+  return p.length ? '<table class="dtl"><tbody>' + p.map(x => '<tr><th>' + esc(x[0]) + '</th><td>' + esc(x[1]) + '</td></tr>').join('') + '</tbody></table>' : ''; };
 const WORK_DETAIL = [['Name of Company','company'],['Brand/Logo Name','brand'],['Frame','frame'],['Fabric Quality','fabricQ'],
   ['Fabric Colour','fabricC'],['Handle Type','handleT'],['Handle Colour','handleC']];
 const workFacts = r => allFacts(WORK_DETAIL.map(([l, k]) => [l, r[k]]));
-const allocFacts = r => allFacts(r.extra.filter(p => !/^(prno|prnumber|pr)$/.test(p[0].toLowerCase().replace(/[^a-z0-9]/g, ''))));
+const allocFacts = r => allFacts(r.extra.filter(p => { const h = p[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+  return !/^(prno|prnumber|pr|qty|quantity|prqty|totalqty)$/.test(h) && !/allocat/.test(h); }));
 function allocOf(r){ const a = r.slots.reduce((x, s) => x + n0(s.qty), 0); return { a: a, u: Math.max(n0(r.qty) - a, 0) }; }
 function contractorNames(){
   const s = [];
