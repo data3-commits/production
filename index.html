@@ -238,15 +238,10 @@ textarea.field{min-height:96px;resize:vertical}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .nm{border-radius:8px;padding:6px 8px;font-size:12px;font-weight:700}
 .nm b{display:block;font-size:17px;font-weight:800}
-.n-given { color: #174EA6 !important; background: #D6E4FF !important;}
-.n-ready { color: #176B36 !important; background: #CDEFD8 !important;}
-.n-recv { color: #00695C !important; background: #C6EEE7 !important;}
-.n-bal { color: #B42318 !important; background: #FADBD8 !important;}
-.n-rac {  color: #6236A0 !important;  background: #E6D9FA !important;}
-.n-wip {  color: #A65300 !important;background: #FFE0B2 !important;}
-.n-qty {  color: #174A70 !important;  background: #D2EAF7 !important;}
-.n-alloc {  color: #216B35 !important;background: #D4EED9 !important;}
-.n-unalloc { color: #A13B16 !important; background: #FCE0D2 !important;}
+.n-given{background:#e4eefb;color:#123e7a}.n-ready{background:#fff0c2;color:#6b4e00}
+.n-recv{background:#d4edbc;color:#1e5a12}.n-bal{background:#fde6e4;color:#8a1c12}
+.n-rac{background:#ede3ff;color:#4b2366}.n-wip{background:#d8f1ee;color:#0d5249}
+.n-alloc{background:#d4edbc;color:#1e5a12}.n-unalloc{background:#fde6e4;color:#8a1c12}.n-qty{background:#eef0f4;color:#3b4560}
 .slots{background:rgba(255,255,255,.75);border:1px dashed #b8c1d4;border-radius:10px;padding:10px 12px;font-size:14px}
 .slot-line{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dotted #d6dbe6}
 .slot-line:last-child{border-bottom:0}
@@ -256,9 +251,9 @@ textarea.field{min-height:96px;resize:vertical}
 .alloc-row select,.alloc-row input{height:46px}
 .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0 14px}
 @media(min-width:700px){.kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}
-.kpi { display: flex; flex-direction: column; align-items: center;justify-content: center; text-align: center !important; padding: 14px 10px; border: 1px solid #D0D7E2;border-radius: 12px; background: #F8FAFD; box-shadow: 0 2px 5px rgba(0,0,0,0.08);}
-.kpi small {display: block; width: 100%; text-align: center !important;font-weight: 700;font-size: 12px;}
-.kpi b { display: block;width: 100%;text-align: center !important;font-size: 23px;font-weight: 800; margin-top: 6px;}
+.kpi{border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:#fff}
+.kpi small{display:block;font-size:12px;font-weight:700;letter-spacing:.4px;opacity:.85}
+.kpi b{font-size:24px}
 .stt{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
 .stt.ok{background:#d4edbc;color:#1e5a12}.stt.warn{background:#fde6e4;color:#8a1c12}
 .stt.wait{background:#eef0f4;color:#3b4560}.stt.prog{background:#e4eefb;color:#123e7a}
@@ -269,8 +264,7 @@ textarea.field{min-height:96px;resize:vertical}
 .card.s-warn{background:var(--red-bg);border-left-color:var(--red)}
 .tblw{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto;margin-bottom:14px}
 .tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
-.tbl th,
-.fr th {background: #243B63 !important;  color: #FFFFFF !important;  font-weight: 800 !important;  text-align: center;  border-color: #405779 !important;}
+.tbl th{background:#4f86c6;color:#fff;text-align:left;padding:10px;position:sticky;top:0;white-space:nowrap}
 .tbl td{padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 .tbl td.r,.tbl th.r{text-align:right}
 .tbl tr.tot td{font-weight:800;background:#fff2cc}
@@ -1161,7 +1155,7 @@ function renderAlloc(){
     return '<article class="card ' + cls + '">' +
       '<div class="card-head"><div><div class="pr">' + esc(r.pr) + '</div><div class="item">' + esc(r.item) + '</div></div>' + daysBadge(r.days) + '</div>' +
       allocFacts(r) +
-      '<div class="nums">' +  nm('Qty', r.qty, 'n-qty') + nm('Allocated', x.a, 'n-alloc') + nm('Unallocated', x.u, 'n-unalloc') +'</div>' +
+      '<div class="nums">' + nm('Qty', r.qty, 'n-qty') + nm('Allocated', x.a, 'n-alloc') + nm('Unallocated', x.u, 'n-unalloc') + '</div>' +
       '<div class="slots"><div class="wf-title">CONTRACTORS</div>' +
         (used.length ? used.map(([k, s]) => '<div class="slot-line"><span>' + k + '. <b>' + esc(s.name || '—') + '</b></span><span>' + esc(s.qty || '—') + '</span></div>').join('')
                      : '<div class="hint">Not allocated yet</div>') + '</div>' +
