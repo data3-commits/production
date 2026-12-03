@@ -251,7 +251,7 @@ textarea.field{min-height:96px;resize:vertical}
 .alloc-row select,.alloc-row input{height:46px}
 .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0 14px}
 @media(min-width:700px){.kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}
-.kpi{border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:#fff}
+.kpi{text-align:center;border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:#fff}
 .kpi small{display:block;font-size:12px;font-weight:700;letter-spacing:.4px;opacity:.85}
 .kpi b{font-size:24px}
 .stt{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
@@ -269,9 +269,11 @@ textarea.field{min-height:96px;resize:vertical}
 .tbl td.r,.tbl th.r{text-align:right}
 .tbl tr.tot td{font-weight:800;background:#fff2cc}
 .tbl tr.click{cursor:pointer} .tbl tr.click:hover td{background:#f2f6ff}
-.tbl td.c-given{background:#f0f6fe;color:#123e7a}.tbl td.c-ready{background:#fff8e1;color:#6b4e00}
-.tbl td.c-recv{background:#eef8e6;color:#1e5a12}.tbl td.c-bal{background:#fdf0ef;color:#8a1c12}
-.tbl td.c-rac{background:#f5f0ff;color:#4b2366}.tbl td.c-wip{background:#eaf7f5;color:#0d5249}
+.tbl td.c-given{background:#c9dcf5;color:#0d3466;font-weight:700}.tbl td.c-ready{background:#ffe08a;color:#5c4200;font-weight:700}
+.tbl td.c-recv{background:#b9e0a0;color:#174a0d;font-weight:700}.tbl td.c-bal{background:#f7c3be;color:#7a140c;font-weight:700}
+.tbl td.c-rac{background:#d9c6f5;color:#3d1a5c;font-weight:700}.tbl td.c-wip{background:#b4e3dc;color:#0a463e;font-weight:700}
+.tbl th.h-given{background:#1a56a8}.tbl th.h-ready{background:#b58300}.tbl th.h-recv{background:#2e7d32}
+.tbl th.h-bal{background:#b3261e}.tbl th.h-rac{background:#6a3fa0}.tbl th.h-wip{background:#00796b}
 .cv-pick{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .cv-pick select{height:46px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px;min-width:220px;font-weight:700}
 .h3{font-size:14px;font-weight:800;color:var(--navy);margin:16px 0 8px;letter-spacing:.4px}
@@ -1066,7 +1068,7 @@ function sumRows(rows){
 }
 const workKpis = t => '<div class="kpis">' + NUM_KEYS.map(([k, l, c]) => kpi(l, fmtN(t[k]), c)).join('') + '</div>';
 const numTds = t => NUM_KEYS.map(([k,,, c]) => '<td class="r ' + c + '">' + fmtN(t[k]) + '</td>').join('');
-const numThs = NUM_KEYS.map(([, l]) => '<th class="r">' + l + '</th>').join('');
+const numThs = NUM_KEYS.map(([k, l]) => '<th class="r h-' + ({given:'given',ready:'ready',received:'recv',balance:'bal',readyAt:'rac',wip:'wip'})[k] + '">' + l + '</th>').join('');
 function sttClass(s){ s = String(s); return s.indexOf('⚠') > -1 ? 'warn' : s.indexOf('✅') > -1 ? 'ok' : s.indexOf('⏳') > -1 ? 'wait' : 'prog'; }
 const stt = s => s ? '<span class="stt ' + sttClass(s) + '">' + esc(s) + '</span>' : '';
 const allFacts = pairs => { const p = pairs.filter(x => String(x[1] == null ? '' : x[1]).trim() !== '');
@@ -1155,10 +1157,10 @@ function renderAlloc(){
     return '<article class="card ' + cls + '">' +
       '<div class="card-head"><div><div class="pr">' + esc(r.pr) + '</div><div class="item">' + esc(r.item) + '</div></div>' + daysBadge(r.days) + '</div>' +
       allocFacts(r) +
-      '<div class="nums">' + nm('Qty', r.qty, 'n-qty') + nm('Allocated', x.a, 'n-alloc') + nm('Unallocated', x.u, 'n-unalloc') + '</div>' +
       '<div class="slots"><div class="wf-title">CONTRACTORS</div>' +
         (used.length ? used.map(([k, s]) => '<div class="slot-line"><span>' + k + '. <b>' + esc(s.name || '—') + '</b></span><span>' + esc(s.qty || '—') + '</span></div>').join('')
                      : '<div class="hint">Not allocated yet</div>') + '</div>' +
+      '<div class="nums">' + nm('Qty', r.qty, 'n-qty') + nm('Allocated', x.a, 'n-alloc') + nm('Unallocated', x.u, 'n-unalloc') + '</div>' +
       '<div class="actions">' +
         (darshan.canEdit ? '<button class="btn gold" style="grid-column:1/-1" onclick="editAlloc(' + i + ')">Allocate</button>' : '') +
       '</div></article>';
