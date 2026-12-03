@@ -397,7 +397,6 @@ textarea.field{min-height:96px;resize:vertical}
   </div>
 </div>
 
-<!-- DARSHAN EDIT MODAL (allocation / contractor work) -->
 <div id="edModal" class="overlay hidden" onclick="if(event.target===this)closeModal('edModal')">
   <div class="modal small" role="dialog" aria-modal="true">
     <div class="m-head gold">
@@ -1157,10 +1156,23 @@ function renderAlloc(){
     return '<article class="card ' + cls + '">' +
       '<div class="card-head"><div><div class="pr">' + esc(r.pr) + '</div><div class="item">' + esc(r.item) + '</div></div>' + daysBadge(r.days) + '</div>' +
       allocFacts(r) +
-      '<div class="slots"><div class="wf-title">CONTRACTORS</div>' +
-        (used.length ? used.map(([k, s]) => '<div class="slot-line"><span>' + k + '. <b>' + esc(s.name || '—') + '</b></span><span>' + esc(s.qty || '—') + '</span></div>').join('')
-                     : '<div class="hint">Not allocated yet</div>') + '</div>' +
-      '<div class="nums">' + nm('Qty', r.qty, 'n-qty') + nm('Allocated', x.a, 'n-alloc') + nm('Unallocated', x.u, 'n-unalloc') + '</div>' +
+      '<div class="nums">' +
+  nm('Qty', r.qty, 'n-qty') +
+  nm('Allocated', x.a, 'n-alloc') +
+  nm('Unallocated', x.u, 'n-unalloc') +
+'</div>' +
+
+'<div class="slots">' +
+  '<div class="wf-title">CONTRACTORS</div>' +
+  (used.length
+    ? used.map(([k, s]) =>
+        '<div class="slot-line"><span>' + k + '. <b>' +
+        esc(s.name || '—') +
+        '</b></span><span>' + esc(s.qty || '—') +
+        '</span></div>'
+      ).join('')
+    : '<div class="hint">Not allocated yet</div>') +
+'</div>' +
       '<div class="actions">' +
         (darshan.canEdit ? '<button class="btn gold" style="grid-column:1/-1" onclick="editAlloc(' + i + ')">Allocate</button>' : '') +
       '</div></article>';
