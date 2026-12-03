@@ -286,6 +286,9 @@ textarea.field{min-height:96px;resize:vertical}
 .fr tr.tot td:first-child,.fr tr.ord td:first-child,.fr tr.sell td:first-child{text-align:center}
 .fr tr.oo td{background:#d0ece7;color:#0f6b5a;font-weight:800;padding:6px 8px;text-align:left;border-top:2px solid #2c5282}
 .fr .neg{color:#c0392b}
+.frlist{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.frlist button{height:40px;padding:0 14px;border-radius:999px;border:1px solid #2c5282;background:#fff;color:#1a56a8;font-weight:700}
+.frlist button:hover{background:#e4eefb}
 .fr-foot{display:flex;gap:8px;padding:8px;background:#f7f9fc;border-top:1px solid #c9d3e3}
 .fr-foot button{height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:700;color:var(--navy)}
 .fr-foot button.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -1277,13 +1280,8 @@ function renderFrames(){
   let h = '<div class="kpis">' + kpi('Frames', blocks.length) + kpi('Ordered + opening (doz)', fmtD(T.doz), 'n-given') +
     kpi('Ordered (pcs)', fmtN(T.pcs), 'n-qty') + kpi('Received (doz)', fmtD(T.rcvd), 'n-recv') + kpi('Balance (doz)', fmtD(T.bal), 'n-bal') +
     kpi('Received %', pct(T.rcvd, T.doz), 'n-rac') + kpi('Total cost', rupee(T.cost), 'n-wip') + '</div>';
-  h += '<div class="tblw"><table class="tbl"><thead><tr><th>Frame</th><th class="r">Dozen</th><th class="r">Pcs</th><th class="r">Rcvd</th><th class="r">Balance</th><th class="r">Rcvd %</th><th class="r">Cost</th></tr></thead><tbody>' +
-    blocks.map(([b, i]) => { const c = frameCalc(b);
-      return '<tr class="click" onclick="document.getElementById(\'' + frId(i) + '\').scrollIntoView({behavior:\'smooth\'})"><td><b style="color:var(--blue)">' + esc(b.name) + ' ↓</b></td>' +
-        '<td class="r c-given">' + fmtD(c.doz) + '</td><td class="r">' + fmtN(c.pcs) + '</td><td class="r c-recv">' + fmtD(c.rcvd) + '</td><td class="r c-bal">' + fmtD(c.bal) +
-        '</td><td class="r c-rac">' + pct(c.rcvd, c.doz) + '</td><td class="r c-wip">' + rupee(c.cost) + '</td></tr>'; }).join('') +
-    '<tr class="tot"><td>Total</td><td class="r">' + fmtD(T.doz) + '</td><td class="r">' + fmtN(T.pcs) + '</td><td class="r">' + fmtD(T.rcvd) + '</td><td class="r">' + fmtD(T.bal) +
-    '</td><td class="r">' + pct(T.rcvd, T.doz) + '</td><td class="r">' + rupee(T.cost) + '</td></tr></tbody></table></div>';
+  h += '<div class="h3">FRAMES</div><div class="frlist">' + blocks.map(([b, i]) =>
+    '<button onclick="document.getElementById(\'' + frId(i) + '\').scrollIntoView({behavior:\'smooth\'})">' + esc(b.name) + '</button>').join('') + '</div>';
   return h + blocks.map(([b, i]) => frameBlock(b, i)).join('');
 }
 function frameBlock(b, i){
@@ -1307,7 +1305,7 @@ function frameTail(b){
   const c = frameCalc(b), od = b.ord ? n0(b.ord.doz) : 0, op = b.ord ? n0(b.ord.pcs) : 0;
   const sd = c.doz - od, sp = c.pcs - op, sr = c.rcvd - od;
   const neg = v => v < 0 ? ' class="neg"' : '';
-  return '<tr class="tot"><td>Total Frame</td><td>' + fmtD(c.doz) + '</td><td>' + fmtN(c.pcs) + '</td><td>' + fmtD(c.rcvd) + '</td><td>' + fmtD(c.bal) + '</td><td></td><td>' + rupee(c.cost) + '</td></tr>' +
+  return '<tr class="tot"><td>Total Frame</td><td>' + fmtD(c.doz) + '</td><td>' + fmtN(c.pcs) + '</td><td>' + fmtD(c.rcvd) + '</td><td>' + fmtD(c.bal) + '</td><td>' + (c.doz ? rupee(c.cost / c.doz) : '') + '</td><td>' + rupee(c.cost) + '</td></tr>' +
     '<tr class="ord"><td>Orders Till Date</td><td>' + fmtD(od) + '</td><td>' + fmtN(op) + '</td><td>' + fmtD(od) + '</td><td></td><td></td><td></td></tr>' +
     '<tr class="sell"><td>To Sell</td><td' + neg(sd) + '>' + fmtD(sd) + '</td><td' + neg(sp) + '>' + fmtN(sp) + '</td><td' + neg(sr) + '>' + fmtD(sr) + '</td><td></td><td></td><td></td></tr>' +
     '<tr class="oo"><td colspan="7">' + esc(b.oo || '📋 OPEN ORDERS  –  0 lines  ·  Qty 0') + '</td></tr>';
