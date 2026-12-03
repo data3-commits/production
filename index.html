@@ -257,7 +257,7 @@ textarea.field{min-height:96px;resize:vertical}
 .card.s-warn{background:var(--red-bg);border-left-color:var(--red)}
 .tblw{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto;margin-bottom:14px}
 .tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
-.tbl th{background:var(--navy);color:#fff;text-align:left;padding:10px;position:sticky;top:0;white-space:nowrap}
+.tbl th{background:#4f86c6;color:#fff;text-align:left;padding:10px;position:sticky;top:0;white-space:nowrap}
 .tbl td{padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 .tbl td.r,.tbl th.r{text-align:right}
 .tbl tr.tot td{font-weight:800;background:#fff2cc}
@@ -272,7 +272,7 @@ textarea.field{min-height:96px;resize:vertical}
 .barl i{display:block;height:12px;border-radius:4px;background:#b3261e}
 .fr{background:#fff;border:2px solid #2c5282;border-radius:4px;margin-bottom:18px;overflow:auto;scroll-margin-top:200px}
 .fr table{width:100%;border-collapse:collapse;min-width:720px;font-size:14px}
-.fr th{background:#2c5f8d;color:#fff;font-weight:700;padding:8px 10px;border-left:1px solid #fff;text-align:center}
+.fr th{background:#4f86c6;color:#fff;font-weight:700;padding:8px 10px;border-left:1px solid #fff;text-align:center}
 .fr th:first-child{text-align:left;font-size:17px;border-left:0}
 .fr td{border:1px solid #c9d3e3;padding:0;height:36px}
 .fr td input{width:100%;height:36px;border:0;background:transparent;padding:0 8px;font-size:14px;text-align:center}
@@ -1062,6 +1062,11 @@ const numTds = t => NUM_KEYS.map(([k,,, c]) => '<td class="r ' + c + '">' + fmtN
 const numThs = NUM_KEYS.map(([, l]) => '<th class="r">' + l + '</th>').join('');
 function sttClass(s){ s = String(s); return s.indexOf('⚠') > -1 ? 'warn' : s.indexOf('✅') > -1 ? 'ok' : s.indexOf('⏳') > -1 ? 'wait' : 'prog'; }
 const stt = s => s ? '<span class="stt ' + sttClass(s) + '">' + esc(s) + '</span>' : '';
+const allFacts = pairs => '<div class="facts">' + pairs.filter(p => String(p[1] == null ? '' : p[1]).trim() !== '').map(p => fact(p[0], String(p[1]))).join('') + '</div>';
+const WORK_DETAIL = [['Name of Company','company'],['Brand/Logo Name','brand'],['Frame','frame'],['Fabric Quality','fabricQ'],
+  ['Fabric Colour','fabricC'],['Handle Type','handleT'],['Handle Colour','handleC']];
+const workFacts = r => allFacts(WORK_DETAIL.map(([l, k]) => [l, r[k]]));
+const allocFacts = r => allFacts(r.extra.filter(p => !/^(prno|prnumber|pr)$/.test(p[0].toLowerCase().replace(/[^a-z0-9]/g, ''))));
 function allocOf(r){ const a = r.slots.reduce((x, s) => x + n0(s.qty), 0); return { a: a, u: Math.max(n0(r.qty) - a, 0) }; }
 function contractorNames(){
   const s = [];
@@ -1140,13 +1145,13 @@ function renderAlloc(){
     const cls = String(r.days).toLowerCase() === 'complete' ? 's-complete' : (n !== null && n < 0 ? 's-overdue' : (!x.u && x.a ? 's-complete' : (x.a ? 's-progress' : 's-unchecked')));
     return '<article class="card ' + cls + '">' +
       '<div class="card-head"><div><div class="pr">' + esc(r.pr) + '</div><div class="item">' + esc(r.item) + '</div></div>' + daysBadge(r.days) + '</div>' +
-      '<div class="facts">' + fact('Company', r.company) + fact('Brand', r.brand) + fact('Frame', r.frame) + fact('Qty', r.qty) + '</div>' +
+      allocFacts(r) +
       '<div class="nums">' + nm('Qty', r.qty, 'n-qty') + nm('Allocated', x.a, 'n-alloc') + nm('Unallocated', x.u, 'n-unalloc') + '</div>' +
       '<div class="slots"><div class="wf-title">CONTRACTORS</div>' +
         (used.length ? used.map(([k, s]) => '<div class="slot-line"><span>' + k + '. <b>' + esc(s.name || '—') + '</b></span><span>' + esc(s.qty || '—') + '</span></div>').join('')
                      : '<div class="hint">Not allocated yet</div>') + '</div>' +
-      '<div class="actions"><button class="btn" onclick="infoAlloc(' + i + ')">Details</button>' +
-        (darshan.canEdit ? '<button class="btn gold" onclick="editAlloc(' + i + ')">Allocate</button>' : '<button class="btn" disabled style="opacity:.5">View only</button>') +
+      '<div class="actions">' +
+        (darshan.canEdit ? '<button class="btn gold" style="grid-column:1/-1" onclick="editAlloc(' + i + ')">Allocate</button>' : '') +
       '</div></article>';
   }).join('') + '</div>';
 }
@@ -1156,7 +1161,7 @@ function editAlloc(i){
   $('edTitle').textContent = 'PR Allocation';
   $('edSub').textContent = r.pr + ' · ' + r.item + (r.qty ? ' · Qty ' + r.qty : '');
   const opts = cur => '<option value="">— none —</option>' + A.contractors.map(c => '<option' + (c === cur ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
-  let h = '<div class="facts">' + fact('Company', r.company) + fact('Brand', r.brand) + fact('Frame', r.frame) + fact('Qty', r.qty) + '</div>';
+  let h = allocFacts(r);
   for (let k = 0; k < A.slotCount; k++) {
     const s = r.slots[k] || { name: '', qty: '' };
     h += '<div class="alloc-row"><div class="n">' + (k + 1) + '</div><select class="field" id="alN' + k + '">' + opts(s.name) + '</select>' +
@@ -1193,12 +1198,12 @@ function renderWork(){
     const i = W.rows.indexOf(r), sc = sttClass(r.status);
     return '<article class="card ' + (sc === 'ok' ? 's-complete' : sc === 'warn' ? 's-warn' : sc === 'prog' ? 's-progress' : '') + '">' +
       '<div class="card-head"><div><div class="pr">' + esc(r.pr || '—') + '</div><div class="item">' + esc(r.contractor) + '</div></div>' + stt(r.status) + '</div>' +
-      '<div class="facts">' + fact('Company', r.company) + fact('Brand', r.brand) + fact('Frame', r.frame) + fact('Qty given', fmtN(r.given)) + '</div>' +
+      workFacts(r) +
       '<div class="nums">' + NUM_KEYS.map(([k, l, c]) => nm(l, r[k], c)).join('') + '</div>' +
       (r.remark ? '<div class="wf-remark">' + esc(r.remark) + '</div>' : '') +
       (r.updated ? '<div class="hint">Last updated ' + esc(r.updated) + '</div>' : '') +
-      '<div class="actions"><button class="btn" onclick="infoWork(' + i + ')">Details</button>' +
-        (darshan.canEdit ? '<button class="btn gold" onclick="editWork(' + i + ')">Ready / Received</button>' : '<button class="btn" disabled style="opacity:.5">View only</button>') +
+      '<div class="actions">' +
+        (darshan.canEdit ? '<button class="btn gold" style="grid-column:1/-1" onclick="editWork(' + i + ')">Ready / Received</button>' : '') +
       '</div></article>';
   }).join('') + '</div>';
 }
@@ -1211,9 +1216,9 @@ function editWork(i){
   $('edTitle').textContent = 'Contractor Work';
   $('edSub').textContent = r.pr + ' · ' + r.contractor;
   $('edBody').innerHTML =
-    '<div class="facts">' + fact('Company', r.company) + fact('Brand', r.brand) + fact('Frame', r.frame) + fact('Given', fmtN(r.given)) + '</div>' +
-    '<div class="two"><div><label class="flabel" for="wkReady">Ready</label><input id="wkReady" class="field" type="number" inputmode="numeric" min="0" step="1" value="' + esc(r.readyRaw) + '"></div>' +
-    '<div><label class="flabel" for="wkRecv">Received</label><input id="wkRecv" class="field" type="number" inputmode="numeric" min="0" step="1" value="' + esc(r.receivedRaw) + '"></div></div>' +
+    workFacts(r) + '<div class="nums">' + NUM_KEYS.map(([k, l, c]) => nm(l, r[k], c)).join('') + '</div>' +
+    '<div class="two"><div><label class="flabel" for="wkReady">Ready</label><input id="wkReady" class="field" type="number" inputmode="numeric" min="0" step="1" value="' + esc(r.readyRaw) + '" oninput="$(\'wkRecv\').disabled = !(Number(this.value) > 0)"></div>' +
+    '<div><label class="flabel" for="wkRecv">Received</label><input id="wkRecv" class="field" type="number" inputmode="numeric" min="0" step="1" value="' + esc(r.receivedRaw) + '"' + (n0(r.readyRaw) > 0 ? '' : ' disabled placeholder="Enter Ready first"') + '></div></div>' +
     (r.hasRemark ? '<div><label class="flabel" for="wkRem">Remark</label><textarea id="wkRem" class="field">' + esc(r.remark) + '</textarea></div>' : '') +
     '<div class="hint">Everything else on this row stays as it is in the sheet.</div>';
   const b = $('edSave'); b.classList.remove('hidden');
@@ -1221,7 +1226,8 @@ function editWork(i){
     const rd = $('wkReady').value, rc = $('wkRecv').value, rm = $('wkRem') ? $('wkRem').value : r.remark;
     if (rd === r.readyRaw && rc === r.receivedRaw && rm === r.remark) { toast('No changes to save.'); return; }
     if (rd !== '' && n0(rd) > r.given && !confirm('Ready is more than Given. Save anyway?')) return;
-    if (rc !== '' && n0(rc) > n0(rd) && !confirm('Received is more than Ready. Save anyway?')) return;
+    if (rc !== '' && n0(rc) > 0 && (rd === '' || n0(rd) === 0)) { toast('Enter Ready first – Received cannot be added before Ready.', true); return; }
+    if (rc !== '' && n0(rc) > n0(rd)) { toast('Received (' + rc + ') cannot be more than Ready (' + rd + ').', true); return; }
     doSave(() => call('apiSaveWork', session.token, r.row, r.pr, rd === r.readyRaw ? null : rd, rc === r.receivedRaw ? null : rc, rm === r.remark ? null : rm));
   };
   openModal('edModal');
