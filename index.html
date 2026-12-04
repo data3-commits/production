@@ -472,7 +472,7 @@ async function call(fn, ...args){
   try {
     res = await fetch(API_URL, {
       method: 'POST',
-      body: JSON.stringify({ fn: fn, args: args }),   // sent as text/plain -> no CORS pre-check
+      body: JSON.stringify({ fn: fn, args: args, at: tokOk() ? gTok : '' }),   // text/plain -> no CORS pre-check
       credentials: 'omit',                             // ignore Chrome's Google accounts
       redirect: 'follow'
     });
@@ -484,9 +484,68 @@ async function call(fn, ...args){
   catch (e) { throw new Error('Server error. Make sure the Apps Script deployment is set to "Anyone".'); }
   if (!data.ok) {
     if (String(data.error).indexOf('LINK_INVALID') > -1) showNoAccess('Please sign in again.');
+    if (String(data.error).indexOf('GOOGLE_MISMATCH') > -1) { gTok = ''; gPickAccount = true; }
+    data.error = String(data.error).replace(/^(GOOGLE_MISMATCH|NEED_GOOGLE):\s*/, '');
     throw new Error(data.error);
   }
   return data.result;
+}
+
+/* ---------- Save with the person's OWN Google account ----------
+   The server checks rights and returns the list of cells to write; this page writes
+   them through the Google Sheets API with the person's Google login, so the sheet's
+   version history shows THEIR name. They need Editor access to that sheet. */
+let gTok = '', gTokExp = 0, gTokClient = null, gPickAccount = false;
+const tokOk = () => gTok && Date.now() < gTokExp - 60000;
+function getAccess(){
+  return new Promise((resolve, reject) => {
+    if (tokOk()) return resolve(gTok);
+    if (!window.google || !google.accounts || !google.accounts.oauth2) return reject(new Error('Google is still loading. Try again in a moment.'));
+    if (!gTokClient) gTokClient = google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID,
+      scope: 'openid email https://www.googleapis.com/auth/spreadsheets',
+      callback: () => {}
+    });
+    gTokClient.callback = r => {
+      if (!r || r.error) return reject(new Error('Google permission was not given – cannot save.'));
+      gTok = r.access_token; gTokExp = Date.now() + Number(r.expires_in || 3600) * 1000; gPickAccount = false;
+      resolve(gTok);
+    };
+    gTokClient.error_callback = () => reject(new Error('Google window was closed – not saved.'));
+    const opt = { hint: (session && session.email) || '' };
+    if (gPickAccount) opt.prompt = 'select_account';
+    gTokClient.requestAccessToken(opt);   // must run inside the button click
+  });
+}
+async function writeAsMe(writes){
+  const by = {};
+  writes.forEach(w => (by[w.id] = by[w.id] || []).push({ range: w.a1, values: [[w.v]] }));
+  for (const id in by) {
+    const r = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + id + '/values:batchUpdate', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + gTok, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ valueInputOption: 'USER_ENTERED', data: by[id] })
+    });
+    if (!r.ok) {
+      let m = r.status; try { const j = await r.json(); m = (j.error && j.error.message) || m; } catch(e){}
+      if (r.status === 401) gTok = '';
+      if (r.status === 403) throw new Error('Your Google account (' + ((session && session.email) || '') + ') has no EDIT access to this sheet. Ask the admin to share it with you as Editor.');
+      throw new Error('Google Sheets: ' + m);
+    }
+  }
+}
+/* plan on the server -> write as the person. Returns the server reply ({writes, message} or old-style result). */
+async function userSave(fn, ...args){
+  const ask = getAccess();               // started synchronously inside the click (popup allowed)
+  await ask;
+  const plan = await call(fn, ...args);
+  if (plan && plan.writes) await writeAsMe(plan.writes);
+  return plan;
+}
+async function saveDarshan(fn, ...args){
+  let r = await userSave(fn, ...args);
+  if (r && r.writes) { const m = r.message; r = await call('apiDarshan', session.token); r.message = m; }
+  return r;
 }
 
 function toast(msg, bad){
@@ -555,6 +614,8 @@ async function onGoogleCredential(resp){
 function logout(){
   if (!confirm('Log out from this device?')) return;
   try { Object.keys(localStorage).filter(k => k.indexOf('pwList_') === 0).forEach(k => localStorage.removeItem(k)); } catch(e){}
+  try { if (gTok) google.accounts.oauth2.revoke(gTok); } catch(e){}
+  gTok = ''; gTokExp = 0;
   saveCode(''); session = null; items = [];
   try { google.accounts.id.disableAutoSelect(); } catch(e){}
   $('noAccessMsg').textContent = '';
@@ -992,6 +1053,8 @@ async function saveWorkflow(withWhatsapp){
   if (val('wfFinal') !== null && val('wfFinal') !== wfOriginal.finalCost) ch.finalCost = val('wfFinal');
   if (val('wfPrep') !== null && val('wfPrep') !== wfOriginal.qtyPrepared) ch.qtyPrepared = val('wfPrep');
 
+  const access = getAccess();   // ask Google first – still inside the click
+  access.catch(() => {});
   if (withWhatsapp) {
     const q = val('wfPrep');
     if (!q) { toast('Enter Qty of Production Completed first.', true); return; }
@@ -1010,7 +1073,9 @@ async function saveWorkflow(withWhatsapp){
 
   const b = $('wfSave'); b.disabled = true; b.textContent = 'Saving…';
   try{
-    current = await call('apiSave', session.token, current.ref, ch);
+    await access;
+    const plan = await userSave('apiSave', session.token, current.ref, ch);
+    current = plan && plan.writes ? await call('apiSaved', session.token, current.ref) : plan;
     const it = items.find(x => x.ref.sid === current.ref.sid && x.ref.child === current.ref.child && x.ref.u === current.ref.u);
     if (it){
       Object.assign(it, { checked: current.workflow.checked, status: current.workflow.status,
@@ -1233,7 +1298,7 @@ async function saveAlloc(i){
   for (let k = 0; k < slots.length; k++) if (!slots[k].name && slots[k].qty !== '') { toast('Slot ' + (k + 1) + ': pick a contractor.', true); return; }
   const tot = slots.reduce((a, s) => a + n0(s.qty), 0);
   if (n0(r.qty) && tot > n0(r.qty) && !confirm('Allocated ' + tot + ' is more than PR qty ' + r.qty + '. Save anyway?')) return;
-  await doSave(() => call('apiSaveAlloc', session.token, r.row, r.pr, slots));
+  await doSave(() => saveDarshan('apiSaveAlloc', session.token, r.row, r.pr, slots));
 }
 
 /* ---------- Contractor Work ---------- */
@@ -1277,7 +1342,7 @@ function editWork(i){
     if (rd !== '' && n0(rd) > r.given && !confirm('Ready is more than Given. Save anyway?')) return;
     if (rc !== '' && n0(rc) > 0 && (rd === '' || n0(rd) === 0)) { toast('Enter Ready first – Received cannot be added before Ready.', true); return; }
     if (rc !== '' && n0(rc) > n0(rd)) { toast('Received (' + rc + ') cannot be more than Ready (' + rd + ').', true); return; }
-    doSave(() => call('apiSaveWork', session.token, r.row, r.pr, rd === r.readyRaw ? null : rd, rc === r.receivedRaw ? null : rc, rm === r.remark ? null : rm));
+    doSave(() => saveDarshan('apiSaveWork', session.token, r.row, r.pr, rd === r.readyRaw ? null : rd, rc === r.receivedRaw ? null : rc, rm === r.remark ? null : rm));
   };
   openModal('edModal');
 }
@@ -1426,7 +1491,7 @@ async function frameSave(i){
   if (!rows.length) { toast('No changes to save.'); return; }
   for (const r of rows) for (const k of ['doz','rcvd','price']) if (r[k] !== '' && isNaN(Number(r[k]))) { toast(b.name + ': ' + k + ' must be a number.', true); return; }
   toast('Saving ' + b.name + '…');
-  try { darshan = await call('apiSaveFrame', session.token, b.name, b.head, rows); render(); scrollFrame(b.name); toast('✓ ' + darshan.message); }
+  try { darshan = await saveDarshan('apiSaveFrame', session.token, b.name, b.head, rows); render(); scrollFrame(b.name); toast('✓ ' + darshan.message); }
   catch(e) { toast(e.message, true); }
 }
 async function frameAdd(i){
