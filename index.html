@@ -518,7 +518,7 @@ function getAccess(){
   });
 }
 async function writeAsMe(writes){
-  const by = {};
+  const by = {}; let done = 0;
   writes.forEach(w => (by[w.id] = by[w.id] || []).push({ range: w.a1, values: [[w.v]] }));
   for (const id in by) {
     const r = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + id + '/values:batchUpdate', {
@@ -533,13 +533,22 @@ async function writeAsMe(writes){
       if (r.status === 403) throw new Error((session.email || 'Your account') + ' has no EDIT access to this sheet. Ask the admin to share it as Editor.');
       throw new Error('Google Sheets: ' + m);
     }
+    try { const j = await r.json(); done += Number(j.totalUpdatedCells || 0); } catch(e){ done += by[id].length; }
   }
+  return done;
 }
 /* ask key (inside the click) -> server plan -> write as the person. Returns server reply. */
 async function userSave(fn, args){
   await getAccess();
   const plan = await call(fn, ...args);
-  if (plan && plan.writes) { if (plan.writes.length) await writeAsMe(plan.writes); }
+  if (!plan || (!plan.writes && !plan.ref && !plan.alloc && !plan.work && !plan.frames)) {
+    throw new Error('NOT SAVED – the Apps Script server is on an OLD version. Deploy → Manage deployments → ✏️ → New version (server must show v2026-12-04c).');
+  }
+  if (plan.writes) {
+    if (!plan.writes.length) throw new Error('Nothing was changed in the sheet.');
+    const n = await writeAsMe(plan.writes);
+    if (n < 1) throw new Error('Google did not update any cell – not saved.');
+  }
   return plan;
 }
 async function saveDarshan(fn, ...args){
@@ -625,6 +634,7 @@ function logout(){
 
 function showApp(){
   $('loginView').classList.add('hidden'); $('appView').classList.remove('hidden');
+  if (session.version && session.version < '2026-12-04c') setTimeout(() => toast('⚠ Server is v' + session.version + ' – deploy the NEW version of Code.gs (needs v2026-12-04c).', true), 800);
   if (!session.version) setTimeout(() => toast('⚠ Server code is OLD. In Apps Script: Deploy → Manage deployments → ✏️ → New version → Deploy.', true), 800);
   $('uName').textContent = session.name;
   $('uAvatar').textContent = (session.name || '?').charAt(0).toUpperCase();
