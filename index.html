@@ -1055,9 +1055,11 @@ async function saveWorkflow(withWhatsapp){
 
   const b = $('wfSave'); b.disabled = true; b.textContent = 'Saving…';
   try{
-    const plan = await userSave('apiSave', [session.token, current.ref, ch], waUrl);
-    current = plan && plan.pending ? await call('apiSaved', session.token, current.ref) : plan;
-    const it = items.find(x => x.ref.sid === current.ref.sid && x.ref.child === current.ref.child && x.ref.u === current.ref.u);
+    const ref = current && current.ref;          // keep it – current may change while saving
+    if (!ref || !ref.u) throw new Error('This PR is not loaded. Please close and open it again.');
+    const plan = await userSave('apiSave', [session.token, ref, ch], waUrl);
+    current = (plan && plan.ref && plan.workflow) ? plan : await call('apiSaved', session.token, ref);
+    const it = items.find(x => x.ref && x.ref.u === ref.u && x.ref.sid === ref.sid && x.ref.child === ref.child && x.ref.row === ref.row);
     if (it){
       Object.assign(it, { checked: current.workflow.checked, status: current.workflow.status,
         remark: current.workflow.remark, days: current.days,
