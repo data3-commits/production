@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Production Workflow</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{
   --navy:#45818e; --navy2:#3a6d78; --gold:#f6b93b;
@@ -341,7 +342,7 @@ textarea.field{min-height:96px;resize:vertical}
   <div class="login-card">
     <h1>Production Workflow</h1>
     <div class="hint">Sign in with your company Google account. This device will remember you until you log out.</div>
-    <button class="btn primary" onclick="goLogin()">Sign in with Google</button>
+    <div id="gBtn" style="display:flex;justify-content:center;min-height:46px"></div>
     <div class="err" id="lgErr"></div>
     <div class="hint" id="noAccessMsg"></div>
   </div>
@@ -460,24 +461,35 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s)
   .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
-/* Settings come from Code.gs (doGet) */
-const BOOT = <?!= bootJson ?>;
+/* ====================== EDIT THESE TWO LINES ====================== */
+const API_URL   = 'https://script.google.com/macros/s/AKfycbzOMr6DBPuQ_-AxRZ76c430IiwACeVxU0yiAq2KP77fjlenglmF17DaM7G-W30biJ-0/exec';
+const CLIENT_ID = '407495392214-3r5jrslcv3hh1l6002pa98s7c5cl8p2h.apps.googleusercontent.com';
+/* ================================================================== */
 
-/* ---------- server calls (this page runs inside Apps Script) ---------- */
-function call(fn, ...args){
-  return new Promise((resolve, reject) => {
-    google.script.run
-      .withSuccessHandler(resolve)
-      .withFailureHandler(err => {
-        const msg = String((err && err.message) || err);
-        if (msg.indexOf('LINK_INVALID') > -1) showNoAccess('Please sign in again.');
-        reject(new Error(msg));
-      })
-      .apiCall(fn, args);
-  });
+/* ---------- server calls (to Apps Script, WITHOUT Chrome's Google accounts) ----------
+   credentials: 'omit' -> works even with many Google accounts signed in to Chrome */
+async function call(fn, ...args){
+  let res;
+  try {
+    res = await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({ fn: fn, args: args }),   // sent as text/plain -> no CORS pre-check
+      credentials: 'omit',
+      redirect: 'follow'
+    });
+  } catch (e) {
+    throw new Error('No connection to the server. Check the internet and try again.');
+  }
+  let data;
+  try { data = await res.json(); }
+  catch (e) { throw new Error('Server error. Make sure the Apps Script deployment is set to "Anyone".'); }
+  if (!data.ok) {
+    if (String(data.error).indexOf('LINK_INVALID') > -1) showNoAccess('Please sign in again.');
+    throw new Error(data.error);
+  }
+  return data.result;
 }
 function saveDarshan(fn, ...args){ return call(fn, ...args); }
-function goLogin(extra){ window.top.location.href = BOOT.loginPage + (extra || ''); }
 
 function toast(msg, bad){
   const t = $('toast');
@@ -492,9 +504,10 @@ function toast(msg, bad){
 function savedCode(){ try{ return localStorage.getItem('pwLink') || ''; }catch(e){ return ''; } }
 function saveCode(c){ try{ if (c) localStorage.setItem('pwLink', c); else localStorage.removeItem('pwLink'); }catch(e){} }
 
+const BOOT = { p: new URLSearchParams(location.search).get('p') || '' };
+
 async function start(){
   $('appView').classList.add('hidden');
-  if (BOOT.err) { saveCode(''); showNoAccess(BOOT.err); return; }
   const saved = savedCode();
   try{
     // order on the server: ?p= link  ->  Google email  ->  remembered code
@@ -503,27 +516,58 @@ async function start(){
     if (saved) saveCode('');   // remembered login no longer valid
     if (r && r.notAllowed){ showNoAccess(r.notAllowed + ' is not allowed. Sign in with your company account.'); return; }
     if (r && r.message){ showNoAccess(r.message); return; }
-    goLogin();                 // nobody known on this device -> GitHub login page
+    showNoAccess('');
     return;
   }catch(e){ showNoAccess(e.message); return; }
 }
 
+let gsiReady = false;
 function showNoAccess(msg){
   $('appView').classList.add('hidden');
   $('loginView').classList.remove('hidden');
   $('lgErr').textContent = msg || '';
+  if (!msg && BOOT.p) $('noAccessMsg').textContent = 'That personal link is not valid. Please sign in.';
+  initGoogleButton();
+}
+
+/* Google sign-in: the account the person CLICKS is used (not Chrome's default) */
+function initGoogleButton(){
+  if (gsiReady) return;
+  if (!window.google || !google.accounts || !google.accounts.id) { setTimeout(initGoogleButton, 300); return; }
+  google.accounts.id.initialize({
+    client_id: CLIENT_ID,
+    callback: onGoogleCredential,
+    auto_select: false,
+    cancel_on_tap_outside: true
+  });
+  google.accounts.id.renderButton($('gBtn'), {
+    theme: 'filled_blue', size: 'large', shape: 'pill', text: 'signin_with', width: 280
+  });
+  gsiReady = true;
+}
+
+async function onGoogleCredential(resp){
+  $('lgErr').textContent = 'Checking…';
+  try{
+    const r = await call('apiGoogleLogin', resp.credential);
+    if (r && r.ok){ $('lgErr').textContent = ''; session = r; saveCode(r.token); showApp(); }
+    else $('lgErr').textContent = (r && r.message) || 'This account is not allowed. Please contact the admin.';
+  }catch(e){ $('lgErr').textContent = e.message; }
 }
 
 function logout(){
   if (!confirm('Log out from this device?')) return;
   try { Object.keys(localStorage).filter(k => k.indexOf('pwList_') === 0).forEach(k => localStorage.removeItem(k)); } catch(e){}
   saveCode(''); session = null; items = [];
-  goLogin('?logout=1');
+  try { google.accounts.id.disableAutoSelect(); } catch(e){}
+  $('noAccessMsg').textContent = '';
+  $('person').classList.add('hidden');
+  showNoAccess();
 }
 
 function showApp(){
   $('loginView').classList.add('hidden'); $('appView').classList.remove('hidden');
-  if (session.version && session.version < '2026-12-04d') setTimeout(() => toast('⚠ Server is v' + session.version + ' – deploy the NEW version of Code.gs (needs v2026-12-04c).', true), 800);
+  if (session.version && session.version < '2026-12-04e') setTimeout(() => toast('⚠ Server is v' + session.version + ' – deploy the NEW version of Code.gs (needs v2026-12-04c).', true), 800);
   if (!session.version) setTimeout(() => toast('⚠ Server code is OLD. In Apps Script: Deploy → Manage deployments → ✏️ → New version → Deploy.', true), 800);
   $('uName').textContent = session.name;
   $('uAvatar').textContent = (session.name || '?').charAt(0).toUpperCase();
