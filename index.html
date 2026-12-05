@@ -504,17 +504,28 @@ function toast(msg, bad){
 function savedCode(){ try{ return localStorage.getItem('pwLink') || ''; }catch(e){ return ''; } }
 function saveCode(c){ try{ if (c) localStorage.setItem('pwLink', c); else localStorage.removeItem('pwLink'); }catch(e){} }
 
-const BOOT = { p: new URLSearchParams(location.search).get('p') || '' };
+/* Opened 3 ways:
+   1. from the portal:   ...?pp=<signed pass>   -> opens directly as that person
+   2. personal link:     ...?p=<link>
+   3. on its own:        remembered on this device, else "Sign in with Google" */
+const BOOT = (() => {
+  const q = new URLSearchParams(location.search);
+  const b = { p: q.get('p') || '', pp: q.get('pp') || '' };
+  if (b.pp) { try { history.replaceState(null, '', location.pathname); } catch(e){} }   // pass used once
+  return b;
+})();
 
 async function start(){
   $('appView').classList.add('hidden');
   const saved = savedCode();
   try{
     // order on the server: ?p= link  ->  Google email  ->  remembered code
-    const r = await call('apiStart', BOOT.p, saved);
+    // portal pass first (a new portal login always wins), then ?p= link, then this device's memory
+    const r = await call('apiStart', BOOT.p, BOOT.pp ? '' : saved, BOOT.pp);
     if (r && r.ok){ session = r; saveCode(r.token); showApp(); return; }
     if (saved) saveCode('');   // remembered login no longer valid
-    if (r && r.notAllowed){ showNoAccess(r.notAllowed + ' is not allowed. Sign in with your company account.'); return; }
+    if (r && r.notAllowed){ showNoAccess(r.notAllowed + ' is not allowed to open the Production Dashboard.'); return; }
+    if (BOOT.pp){ showNoAccess('The portal link has expired. Open the dashboard again from the portal, or sign in below.'); return; }
     if (r && r.message){ showNoAccess(r.message); return; }
     showNoAccess('');
     return;
